@@ -256,6 +256,25 @@ local energyBar = miniBar(72, "ENRG", Ui.Accent)
 local waterBar = miniBar(84, "AGUA", Ui.Cyan)
 local stamina = miniBar(96, "ESTM", Ui.Text)
 
+-- Indicador discreto de postura táctica (encima de la tarjeta de salud)
+local stancePill = Ui.new("Frame", {
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 24, 1, -144),
+	Size = UDim2.fromOffset(144, 22),
+	BackgroundColor3 = Ui.Bg,
+	BackgroundTransparency = 0.34,
+}, raid)
+Ui.corner(stancePill, 4)
+Ui.stroke(stancePill, Ui.Line, 1, 0.4)
+local stanceLabel = Ui.label({
+	Text = "▮  DE PIE",
+	Position = UDim2.fromOffset(10, 0),
+	Size = UDim2.new(1, -20, 1, 0),
+	TextSize = 11,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Text,
+}, stancePill)
+
 ---------------------------------------------------------------- INFERIOR DERECHA: ARMA, CARGADOR Y GUÍA DE TECLAS
 local weaponCard = Ui.new("Frame", {
 	AnchorPoint = Vector2.new(1, 1),
@@ -286,8 +305,8 @@ local ammo = Ui.label({
 Ui.label({
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.new(1, -24, 1, -84),
-	Size = UDim2.fromOffset(440, 18),
-	Text = "[TAB] Equipo · [R] Recargar · [V] Balas · [T] Láser · [O] Salidas · [J] Misiones · [P] Gráficos",
+	Size = UDim2.fromOffset(560, 18),
+	Text = "[C] Agachar · [Z] Acostarse · [TAB] Equipo · [R] Recargar · [T] Láser · [O] Salidas · [J] Misiones · [P] FPS",
 	TextXAlignment = Enum.TextXAlignment.Right,
 	TextSize = 11,
 	TextColor3 = Ui.Dim,
@@ -471,6 +490,19 @@ function Hud.progress(text: string?, time: number?)
 	task1End = os.clock() + task1Time
 	center.Text = text or ""
 	progCard.Visible = text ~= nil
+end
+
+function Hud.setStance(stance: string)
+	if stance == "crouch" then
+		stanceLabel.Text = "▄  AGACHADO"
+		stanceLabel.TextColor3 = Ui.Accent
+	elseif stance == "prone" then
+		stanceLabel.Text = "▬  ACOSTADO"
+		stanceLabel.TextColor3 = Ui.Green
+	else
+		stanceLabel.Text = "▮  DE PIE"
+		stanceLabel.TextColor3 = Ui.Text
+	end
 end
 
 function Hud.ammo()

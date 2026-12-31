@@ -1,4 +1,5 @@
 -- MENU: Hub táctico superior con pestañas (Alijo, Comerciante, Misiones), cartera, mapa y despliegue.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("CrucialStrike")
 local Hud = require(script.Parent.Hud)
@@ -8,6 +9,8 @@ local Action = Shared:WaitForChild("Remotes").Action
 
 local Menu = {}
 Menu.onTab = function(_: string) end
+Menu.onHome = function() end
+Menu.onMapChanged = function(_: string) end
 
 local gui = Ui.screen("Menu", 12)
 gui.Enabled = false
@@ -18,17 +21,17 @@ local bar =
 Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Ui.Accent, BackgroundTransparency = 0.35 }, bar)
 Ui.new("Frame", { Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Ui.Line }, bar)
 
--- Identidad del juego (izquierda)
+-- Identidad del juego (izquierda, con margen dinámico para no taparse con el botón nativo de Roblox)
 local brandBox = Ui.new(
 	"Frame",
-	{ Position = UDim2.fromOffset(16, 10), Size = UDim2.fromOffset(220, 52), BackgroundTransparency = 1 },
+	{ Position = UDim2.fromOffset(104, 10), Size = UDim2.fromOffset(204, 52), BackgroundTransparency = 1 },
 	bar
 )
 Ui.label({
 	Text = "GOLPE CRUCIAL",
 	Position = UDim2.fromOffset(0, 2),
-	Size = UDim2.fromOffset(220, 26),
-	TextSize = 23,
+	Size = UDim2.fromOffset(204, 26),
+	TextSize = 22,
 	Font = Enum.Font.GothamBlack,
 	TextColor3 = Ui.Text,
 }, brandBox)
@@ -41,15 +44,36 @@ Ui.corner(liveDot, 8)
 local subInfo = Ui.label({
 	Text = "ZONA DE GUERRA · EN LÍNEA",
 	Position = UDim2.fromOffset(16, 30),
-	Size = UDim2.fromOffset(204, 16),
+	Size = UDim2.fromOffset(188, 16),
 	TextSize = 11,
 	TextColor3 = Ui.Dim,
 }, brandBox)
 
+-- Botón compacto para volver a la pantalla de inicio
+local homeBtn = Ui.new("TextButton", {
+	Position = UDim2.fromOffset(314, 14),
+	Size = UDim2.fromOffset(78, 44),
+	Text = "← INICIO",
+	TextSize = 11,
+	Font = Enum.Font.GothamBold,
+	BackgroundColor3 = Ui.Panel,
+	TextColor3 = Ui.Dim,
+}, bar)
+Ui.corner(homeBtn, 5)
+Ui.stroke(homeBtn, Ui.Line)
+Ui.hover(homeBtn, function()
+	return Ui.Panel
+end, function()
+	return Ui.Surface
+end)
+homeBtn.Activated:Connect(function()
+	Menu.onHome()
+end)
+
 -- Pestañas de navegación del Hub (Alijo / Comerciante / Misiones / Tienda R$)
 local navFrame = Ui.new(
 	"Frame",
-	{ Position = UDim2.fromOffset(236, 14), Size = UDim2.fromOffset(490, 44), BackgroundTransparency = 1 },
+	{ Position = UDim2.fromOffset(400, 14), Size = UDim2.fromOffset(484, 44), BackgroundTransparency = 1 },
 	bar
 )
 local tabBtns: { [string]: TextButton } = {}
@@ -223,7 +247,7 @@ end, function()
 	return Color3.fromRGB(228, 204, 134)
 end)
 
--- Escalado automático de la barra superior para pantallas pequeñas o móviles
+-- Escalado automático de la barra superior y margen seguro respecto a la TopBar nativa de Roblox
 local barScale = Ui.new("UIScale", {}, bar)
 local function fitBar()
 	local cam = workspace.CurrentCamera
@@ -231,9 +255,25 @@ local function fitBar()
 		return
 	end
 	local w = cam.ViewportSize.X
-	barScale.Scale = if w < 1510 then math.clamp(w / 1510, 0.52, 1) else 1
-	bar.Size = UDim2.new(1 / barScale.Scale, 0, 0, 72)
+	local insetLeft = 0
+	pcall(function()
+		insetLeft = GuiService.TopbarInset.Min.X
+	end)
+	local safeScreenLeft = math.max(96, insetLeft + 12)
+	local scale = if w < 1660 then math.clamp(w / 1660, 0.48, 1) else 1
+	local leftPad = math.ceil(safeScreenLeft / scale)
+	local neededW = leftPad + 204 + 6 + 78 + 8 + 484 + 16 + 748 + 14
+	if w / scale < neededW then
+		scale = math.clamp(w / neededW, 0.44, 1)
+		leftPad = math.ceil(safeScreenLeft / scale)
+	end
+	barScale.Scale = scale
+	bar.Size = UDim2.new(1 / scale, 0, 0, 72)
+	brandBox.Position = UDim2.fromOffset(leftPad, 10)
+	homeBtn.Position = UDim2.fromOffset(leftPad + 210, 14)
+	navFrame.Position = UDim2.fromOffset(leftPad + 296, 14)
 end
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fitBar)
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(fitBar)
 if workspace.CurrentCamera then
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitBar)
@@ -286,6 +326,7 @@ end)
 place.Activated:Connect(function()
 	index = index % #maps + 1
 	place.Text = "MAPA\n" .. maps[index]
+	Menu.onMapChanged(maps[index])
 end)
 
 local function refreshInfo()
@@ -316,16 +357,35 @@ function Menu.updateProfile(p: any)
 	refreshInfo()
 end
 
-function Menu.show(data: any)
+function Menu.setSelectedMap(mapName: string)
+	for i, name in ipairs(maps) do
+		if name == mapName then
+			index = i
+			place.Text = "MAPA\n" .. maps[index]
+			return
+		end
+	end
+end
+
+function Menu.setData(data: any)
 	lastData = data
-	gui.Enabled = true
-	fitBar()
 	busy = false
 	go.Text = "▶ DESPLEGAR"
 	refreshInfo()
 	maps = data.maps
 	index = math.clamp(index, 1, #maps)
 	place.Text = "MAPA\n" .. maps[index]
+end
+
+function Menu.show(data: any?)
+	if data then
+		Menu.setData(data)
+	end
+	gui.Enabled = true
+	fitBar()
+	busy = false
+	go.Text = "▶ DESPLEGAR"
+	refreshInfo()
 	selectTab("inv")
 end
 

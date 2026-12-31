@@ -12,6 +12,7 @@ local Effects = require(Client.Effects)
 local Hud = require(Client.Hud)
 local Inventory = require(Client.Inventory)
 local Menu = require(Client.Menu)
+local TitleScreen = require(Client.TitleScreen)
 local TraderUi = require(Client.TraderUi)
 local Sfx = require(Client.Sfx)
 local Perf = require(Client.Perf)
@@ -60,6 +61,7 @@ local function menuCamera()
 end
 
 local on: { [string]: (any) -> () } = {}
+local lastMenuData: any = nil
 
 Menu.onTab = function(tabName: string)
 	if tabName == "inv" then
@@ -71,16 +73,42 @@ Menu.onTab = function(tabName: string)
 	end
 end
 
+Menu.onHome = function()
+	Menu.hide()
+	TraderUi.hide()
+	Inventory.show(false)
+	TitleScreen.show(lastMenuData)
+end
+
+Menu.onMapChanged = function(mapName: string)
+	TitleScreen.setSelectedMap(mapName)
+end
+
+TitleScreen.onStash = function()
+	Menu.show(lastMenuData)
+end
+
+TitleScreen.onMapChanged = function(mapName: string)
+	Menu.setSelectedMap(mapName)
+end
+
 function on.menu(d)
+	lastMenuData = d
 	Bodycam.stop()
 	Hud.stopRaid()
 	MobileUi.setRaid(false)
 	Inventory.inRaid = false
+	Inventory.show(false)
+	TraderUi.hide()
+	Menu.hide()
 	TraderUi.updateProfile(d.money or 0, d.quests or {}, d.passes or {})
 	Hud.setQuests(d.quests or {})
-	Menu.setQuestBadge(TraderUi.readyCount())
-	Menu.show(d)
-	menuCamera()
+	local ready = TraderUi.readyCount()
+	Menu.setQuestBadge(ready)
+	TitleScreen.setQuestBadge(ready)
+	Menu.setData(d)
+	TitleScreen.show(d)
+	TitleScreen.applyCamera(os.clock())
 	Ambience.set(false)
 	Sfx.muffle(false)
 end
@@ -89,10 +117,14 @@ function on.profile(d)
 	TraderUi.updateProfile(d.money or 0, d.quests or {}, d.passes)
 	Hud.setQuests(d.quests or {})
 	Menu.updateProfile(d)
-	Menu.setQuestBadge(TraderUi.readyCount())
+	TitleScreen.updateProfile(d)
+	local ready = TraderUi.readyCount()
+	Menu.setQuestBadge(ready)
+	TitleScreen.setQuestBadge(ready)
 end
 
 function on.raid(d)
+	TitleScreen.hide()
 	Menu.hide()
 	TraderUi.hide()
 	Inventory.inRaid = true
@@ -197,6 +229,9 @@ end
 Bodycam.onEmpty = function()
 	Hud.ammo()
 end
+Bodycam.onStance = function(stance: string)
+	Hud.setStance(stance)
+end
 
 Remotes.State.OnClientEvent:Connect(function(kind: string, data: any)
 	local f = on[kind]
@@ -240,9 +275,13 @@ UserInputService.InputBegan:Connect(function(input, typed)
 	end
 end)
 
--- En el menú, fija la vista aunque Roblox intente recuperar su cámara.
+-- En el menú, fija la vista aunque Roblox intente recuperar su cámara (con paneo suave en TitleScreen).
 game:GetService("RunService"):BindToRenderStep("CrucialMenu", Enum.RenderPriority.Camera.Value + 6, function()
 	if not Bodycam.active then
-		menuCamera()
+		if TitleScreen.visible then
+			TitleScreen.applyCamera(os.clock())
+		else
+			menuCamera()
+		end
 	end
 end)
