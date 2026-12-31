@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download --repo Kampfkarren/selene --pattern "*-linux.zip" -O selene.zip
+          gh release download --repo Kampfkarren/selene --pattern "selene-[0-9]*-linux.zip" -O selene.zip
           unzip -o selene.zip -d /tmp/selene
           chmod +x /tmp/selene/selene
           sudo mv /tmp/selene/selene /usr/local/bin/selene

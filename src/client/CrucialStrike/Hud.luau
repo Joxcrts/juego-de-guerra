@@ -8,6 +8,7 @@ local Config = require(Shared.Config)
 local Items = require(Shared.Items)
 local Quests = require(Shared.Quests)
 local Bodycam = require(script.Parent.Bodycam)
+local Minimap = require(script.Parent.Minimap)
 local Ui = require(script.Parent.Ui)
 
 local Hud = {}
@@ -136,7 +137,9 @@ local clock = Ui.label({
 	Font = Enum.Font.GothamBlack,
 }, clockCard)
 
--- Tarjeta de extracciones [O] (izquierda)
+Minimap.create(raid)
+
+-- Tarjeta de extracciones [O] (a la derecha del minimapa)
 local exitCard = Ui.new("Frame", {
 	Position = UDim2.fromOffset(24, 72),
 	Size = UDim2.fromOffset(265, 134),
@@ -295,6 +298,7 @@ local weaponName = Ui.label({
 	TextColor3 = Ui.Text,
 }, weaponCard)
 local ammo = Ui.label({
+	Text = "",
 	Position = UDim2.fromOffset(12, 26),
 	Size = UDim2.new(1, -24, 0, 18),
 	TextXAlignment = Enum.TextXAlignment.Right,
@@ -306,7 +310,7 @@ Ui.label({
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.new(1, -24, 1, -84),
 	Size = UDim2.fromOffset(560, 18),
-	Text = "[C] Agachar · [Z] Acostarse · [TAB] Equipo · [R] Recargar · [T] Láser · [O] Salidas · [J] Misiones · [P] FPS",
+	Text = "[C] Agachar · [Z] Acostarse · [TAB] Equipo · [R] Recargar · [T] Láser · [O] Salidas · [J] Misiones · [M] Mapa · [P] FPS",
 	TextXAlignment = Enum.TextXAlignment.Right,
 	TextSize = 11,
 	TextColor3 = Ui.Dim,
@@ -471,11 +475,13 @@ function Hud.startRaid(data: any)
 	questUntil = os.clock() + 12
 	raid.Visible = true
 	result.Visible = false
+	Minimap.start(data.map, data.extracts)
 	Hud.progress(nil)
 	Hud.notice("Desplegado en " .. data.map .. "  ·  [O] Extracciones  ·  [J] Misiones")
 end
 
 function Hud.stopRaid()
+	Minimap.stop()
 	raid.Visible = false
 	result.Visible = false
 end
@@ -625,7 +631,7 @@ RunService.Heartbeat:Connect(function()
 	local cam = workspace.CurrentCamera
 	if cam then
 		local lv = cam.CFrame.LookVector
-		local deg = (math.deg(math.atan2(-lv.X, -lv.Z)) % 360)
+		local deg = (math.deg(math.atan2(lv.X, -lv.Z)) % 360)
 		local dir = headingLabel(deg)
 		compassDeg.Text = string.format("%03d° %s", math.floor(deg), dir)
 		local l1 = headingLabel((deg - 45) % 360)
@@ -662,6 +668,7 @@ RunService.Heartbeat:Connect(function()
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local showEx = now < exitUntil and root ~= nil
 	exitCard.Visible = showEx
+	exitCard.Position = UDim2.fromOffset(24 + Minimap.width(), 72)
 	if showEx and root then
 		local lines = { "EXTRACCIONES [O]" }
 		for _, e in ipairs(extracts) do
