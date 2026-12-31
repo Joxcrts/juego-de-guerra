@@ -151,6 +151,17 @@ local function indexMap()
 			collectGroup(d, ruins, 25)
 		end
 	end
+	local tactical = workspace:FindFirstChild("TacticalStructures")
+	if tactical then
+		for _, d in ipairs(tactical:GetDescendants()) do
+			if d:IsA("Light") then
+				local host = findHost(d)
+				if host then
+					table.insert(lights, { obj = d, host = host })
+				end
+			end
+		end
+	end
 end
 
 local function applyLighting(mode: Mode)
