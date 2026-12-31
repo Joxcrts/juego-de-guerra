@@ -7,63 +7,66 @@ local Perf = {}
 
 export type Mode = "bajo" | "medio" | "alto"
 
-local PRESETS: { [Mode]: {
-	label: string,
-	shadows: boolean,
-	clouds: boolean,
-	cloudDensity: number,
-	cloudCover: number,
-	bloom: boolean,
-	atmDensity: number,
-	lightDist: number,
-	particleDist: number,
-	treeDist: number,
-	ruinDist: number,
-	ambientScale: number,
-} } = {
-	bajo = {
-		label = "BAJO",
-		shadows = false,
-		clouds = false,
-		cloudDensity = 0.3,
-		cloudCover = 0.25,
-		bloom = false,
-		atmDensity = 0.33,
-		lightDist = 85,
-		particleDist = 60,
-		treeDist = 175,
-		ruinDist = 240,
-		ambientScale = 0,
+local PRESETS: {
+	[Mode]: {
+		label: string,
+		shadows: boolean,
+		clouds: boolean,
+		cloudDensity: number,
+		cloudCover: number,
+		bloom: boolean,
+		atmDensity: number,
+		lightDist: number,
+		particleDist: number,
+		treeDist: number,
+		ruinDist: number,
+		ambientScale: number,
 	},
-	medio = {
-		label = "MEDIO",
-		shadows = true,
-		clouds = false,
-		cloudDensity = 0.3,
-		cloudCover = 0.25,
-		bloom = false,
-		atmDensity = 0.35,
-		lightDist = 145,
-		particleDist = 115,
-		treeDist = 285,
-		ruinDist = 390,
-		ambientScale = 0.4,
-	},
-	alto = {
-		label = "ALTO",
-		shadows = true,
-		clouds = false,
-		cloudDensity = 0.3,
-		cloudCover = 0.25,
-		bloom = true,
-		atmDensity = 0.37,
-		lightDist = 240,
-		particleDist = 210,
-		treeDist = 2000,
-		ruinDist = 2000,
-		ambientScale = 1.0,
-	},
-}
+} =
+	{
+		bajo = {
+			label = "BAJO",
+			shadows = false,
+			clouds = false,
+			cloudDensity = 0.3,
+			cloudCover = 0.25,
+			bloom = false,
+			atmDensity = 0.33,
+			lightDist = 85,
+			particleDist = 60,
+			treeDist = 175,
+			ruinDist = 240,
+			ambientScale = 0,
+		},
+		medio = {
+			label = "MEDIO",
+			shadows = true,
+			clouds = false,
+			cloudDensity = 0.3,
+			cloudCover = 0.25,
+			bloom = false,
+			atmDensity = 0.35,
+			lightDist = 145,
+			particleDist = 115,
+			treeDist = 285,
+			ruinDist = 390,
+			ambientScale = 0.4,
+		},
+		alto = {
+			label = "ALTO",
+			shadows = true,
+			clouds = false,
+			cloudDensity = 0.3,
+			cloudCover = 0.25,
+			bloom = true,
+			atmDensity = 0.37,
+			lightDist = 240,
+			particleDist = 210,
+			treeDist = 2000,
+			ruinDist = 2000,
+			ambientScale = 1.0,
+		},
+	}
 
 local ORDER: { Mode } = { "bajo", "medio", "alto" }
 local listeners: { (Mode) -> () } = {}
@@ -235,7 +238,10 @@ local function cullOnce()
 				item.obj.Enabled = want
 			end
 			if want then
-				local targetRate = if current == "bajo" then math.max(3, math.floor(item.baseRate * 0.5)) elseif current == "medio" then math.max(4, math.floor(item.baseRate * 0.75)) else item.baseRate
+				local targetRate = if current == "bajo"
+					then math.max(3, math.floor(item.baseRate * 0.5))
+					elseif current == "medio" then math.max(4, math.floor(item.baseRate * 0.75))
+					else item.baseRate
 				if item.obj.Rate ~= targetRate then
 					item.obj.Rate = targetRate
 				end

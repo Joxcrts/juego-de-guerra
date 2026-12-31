@@ -29,7 +29,9 @@ end
 
 local function near(player: Player, c: any): boolean
 	local _, _, root = Core.alive(player)
-	return root ~= nil and c.part.Parent ~= nil and (root.Position - c.part.Position).Magnitude <= Config.Raid.LootDistance
+	return root ~= nil
+		and c.part.Parent ~= nil
+		and (root.Position - c.part.Position).Magnitude <= Config.Raid.LootDistance
 end
 
 -- Siguiente objeto sin registrar, en orden de lectura.
@@ -165,7 +167,10 @@ function Loot.setupMap(map: Instance)
 		if def and part:IsA("BasePart") then
 			local c = create(part, def.title, { grid = Grid.new(def.w, def.h) })
 			fill(c, part.Name)
-			table.insert(containers, { c = c, kind = part.Name, nextRefill = now + Config.Raid.LootRefill + math.random() * 60 })
+			table.insert(
+				containers,
+				{ c = c, kind = part.Name, nextRefill = now + Config.Raid.LootRefill + math.random() * 60 }
+			)
 		elseif part:IsA("BasePart") then
 			warn("[CrucialStrike] Tipo de loot desconocido:", part.Name)
 		end
@@ -194,7 +199,8 @@ local function bag(position: Vector3, item: any)
 	part.Material = Enum.Material.Fabric
 	part.Anchored = true
 	part.CanCollide = false
-	part.CFrame = CFrame.new((if hit then hit.Position else position) + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, math.random() * 6, 0)
+	part.CFrame = CFrame.new((if hit then hit.Position else position) + Vector3.new(0, 0.4, 0))
+		* CFrame.Angles(0, math.random() * 6, 0)
 	part.Parent = workspace:FindFirstChild("Bags") or workspace
 	local w, h = Grid.size(item)
 	local grid = Grid.new(math.max(3, w), math.max(3, h))

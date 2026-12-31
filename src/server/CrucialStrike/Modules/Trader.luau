@@ -13,10 +13,18 @@ local Trader = {}
 local function makeFreshItem(id: string, count: number?): any
 	local def = Items.Defs[id]
 	if def.weapon then
-		local ammo = if def.weapon.cal == "762" then "a762_ps" elseif def.weapon.cal == "762r" then "a762r_lps" elseif def.weapon.cal == "12g" then "a12g_buck" else "a9_fmj"
+		local ammo = if def.weapon.cal == "762"
+			then "a762_ps"
+			elseif def.weapon.cal == "762r" then "a762r_lps"
+			elseif def.weapon.cal == "12g" then "a12g_buck"
+			else "a9_fmj"
 		return Loadouts.gun(id, ammo)
 	elseif def.mag then
-		local ammo = if def.mag.cal == "762" then "a762_ps" elseif def.mag.cal == "762r" then "a762r_lps" elseif def.mag.cal == "12g" then "a12g_buck" else "a9_fmj"
+		local ammo = if def.mag.cal == "762"
+			then "a762_ps"
+			elseif def.mag.cal == "762r" then "a762r_lps"
+			elseif def.mag.cal == "12g" then "a12g_buck"
+			else "a9_fmj"
 		return Loadouts.mag(id, ammo)
 	end
 	return Grid.item(id, count)

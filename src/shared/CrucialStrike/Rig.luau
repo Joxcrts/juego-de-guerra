@@ -44,10 +44,14 @@ end
 function Rig.pose(weapon: string?): ({ [string]: CFrame }, CFrame)
 	local pistol = weapon == "pm9"
 	local blade = if pistol then 0 else rad(-24) -- cuerpo de lado para acercar el hombro izquierdo
-	local pose = { Waist = C(0, 0.25, 0) * A(0, blade, 0), Neck = C(0, 0.78, 0) * A(0, -blade, 0) * A(rad(-4), 0, rad(if pistol then 0 else -7)) }
+	local pose = {
+		Waist = C(0, 0.25, 0) * A(0, blade, 0),
+		Neck = C(0, 0.78, 0) * A(0, -blade, 0) * A(rad(-4), 0, rad(if pistol then 0 else -7)),
+	}
 	local gun = if pistol then C(0.04, 0.4, -1.42) else A(0, -blade, 0) * C(0.34, 0.27, -1.26)
 	local grip = gun * V(0, -0.24, if pistol then 0.12 else 0.36)
-	local fore = gun * (if pistol then V(-0.08, -0.26, 0.08) else V(-0.03, -0.12, if weapon == "sp9" then -0.6 else -0.62))
+	local fore = gun
+		* (if pistol then V(-0.08, -0.26, 0.08) else V(-0.03, -0.12, if weapon == "sp9" then -0.6 else -0.62))
 	for _, s in ipairs({ { "Left", -1, fore }, { "Right", 1, grip } }) do
 		local side, sign, target = s[1] :: string, s[2] :: number, s[3] :: Vector3
 		local upper, lower = reach(V(sign * 0.86, 0.42, 0), target, 0.9, 1.02, V(sign * 0.75, -1, 0.15))
@@ -175,7 +179,13 @@ function Rig.arm(model: Model, weapon: string?, mag: string?)
 end
 
 -- Dónde encaja el cargador y a qué altura quedan las miras de cada arma.
-Rig.MagPlace = { kv7 = C(0, -0.2, -0.22), sp9 = C(0, -0.3, -0.24), pm9 = C(0, -0.24, 0.115) * A(rad(-12), 0, 0), sg12 = C(0, -0.1, -0.5), svd = C(0, -0.22, -0.1) } :: { [string]: CFrame }
+Rig.MagPlace = {
+	kv7 = C(0, -0.2, -0.22),
+	sp9 = C(0, -0.3, -0.24),
+	pm9 = C(0, -0.24, 0.115) * A(rad(-12), 0, 0),
+	sg12 = C(0, -0.1, -0.5),
+	svd = C(0, -0.22, -0.1),
+} :: { [string]: CFrame }
 Rig.Sight = { kv7 = 0.348, sp9 = 0.336, pm9 = 0.202, sg12 = 0.280, svd = 0.238 } :: { [string]: number }
 Rig.Muzzle = { kv7 = -1.74, sp9 = -1.24, pm9 = -0.54, sg12 = -1.79, svd = -2.14 } :: { [string]: number }
 

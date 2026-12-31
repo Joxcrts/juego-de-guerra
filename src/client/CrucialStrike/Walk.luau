@@ -11,7 +11,14 @@ for _, b in ipairs(Rig.Bones) do
 	base[b[6]] = b[4]
 end
 
-type Legs = { root: BasePart, joints: { [string]: Motor6D }, phase: number, blend: number, humanoid: Humanoid, scale: number }
+type Legs = {
+	root: BasePart,
+	joints: { [string]: Motor6D },
+	phase: number,
+	blend: number,
+	humanoid: Humanoid,
+	scale: number,
+}
 local known: { [Model]: Legs } = setmetatable({}, { __mode = "k" }) :: any
 
 local function legs(model: Model): Legs?
@@ -33,7 +40,14 @@ local function legs(model: Model): Legs?
 		joints[b[6]] = m :: Motor6D
 	end
 	local scale = joints.LeftHip.C0.Position.Magnitude / base.LeftHip.Position.Magnitude
-	local new: Legs = { root = root :: BasePart, joints = joints, phase = math.random() * 6, blend = 0, humanoid = humanoid, scale = scale }
+	local new: Legs = {
+		root = root :: BasePart,
+		joints = joints,
+		phase = math.random() * 6,
+		blend = 0,
+		humanoid = humanoid,
+		scale = scale,
+	}
 	known[model] = new
 	return new
 end
@@ -69,17 +83,34 @@ local function animate(model: Model, dt: number, eye: Vector3)
 			local p = l.phase + (i - 1) * math.pi
 			local swing = math.sin(p) * l.blend * (if ahead < -0.3 then -1 else 1)
 			local lift = math.max(0, math.cos(p)) * l.blend
-			set(leg .. "Hip", CFrame.Angles(rad(9 + swing * 34 + lift * 16), 0, rad(side * swing * -14 + (if leg == "Left" then -5 else 5))))
+			set(
+				leg .. "Hip",
+				CFrame.Angles(
+					rad(9 + swing * 34 + lift * 16),
+					0,
+					rad(side * swing * -14 + (if leg == "Left" then -5 else 5))
+				)
+			)
 			set(leg .. "Knee", CFrame.Angles(rad(-15 - lift * 52), 0, 0))
 			set(leg .. "Ankle", CFrame.Angles(rad(6 + lift * 14 - swing * 8), 0, 0))
 		end
-		set("Root", CFrame.new(0, -0.03 - math.abs(math.cos(l.phase)) * 0.09 * l.blend, 0) * CFrame.Angles(rad(-5 * l.blend), 0, rad(math.sin(l.phase) * 2.5 * l.blend)))
+		set(
+			"Root",
+			CFrame.new(0, -0.03 - math.abs(math.cos(l.phase)) * 0.09 * l.blend, 0)
+				* CFrame.Angles(rad(-5 * l.blend), 0, rad(math.sin(l.phase) * 2.5 * l.blend))
+		)
 	end
 
 	-- Un paso cada vez que un pie llega delante.
 	if speed > 3 and distance < 75 and math.abs(vel.Y) < 6 and before * math.sin(l.phase) < 0 then
 		local loud = math.clamp(speed / 16, 0.3, 1)
-		Sfx.at("step", l.root.Position - Vector3.new(0, 2.8, 0), loud * (if own then 0.35 else 0.75), if own then 30 else 75, 0.9 + math.random() * 0.2)
+		Sfx.at(
+			"step",
+			l.root.Position - Vector3.new(0, 2.8, 0),
+			loud * (if own then 0.35 else 0.75),
+			if own then 30 else 75,
+			0.9 + math.random() * 0.2
+		)
 	end
 end
 

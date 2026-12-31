@@ -158,7 +158,10 @@ local function into(target: any, place: any): (boolean, string?)
 	end
 	if d.ammo and t.mag then
 		if Inv.load(to, item) == 0 then
-			return false, if to.rounds > 0 and to.round ~= item.id then "Ese cargador lleva otra munición" else "No entra en ese cargador"
+			return false,
+				if to.rounds > 0 and to.round ~= item.id
+					then "Ese cargador lleva otra munición"
+					else "No entra en ese cargador"
 		end
 		if item.count <= 0 then
 			detach(place)
@@ -263,7 +266,11 @@ function Inv.move(ctx: any, uid: string, target: string, x: number?, y: number?,
 		detach(place)
 		if place.slot and Items.SlotType[place.slot] == Items.Defs[old.id].slot then
 			place.holder.slots[place.slot] = old
-		elseif place.grid and not inside(place.parent, old) and Grid.fits(place.grid, old, item.x, item.y, item.rot) then
+		elseif
+			place.grid
+			and not inside(place.parent, old)
+			and Grid.fits(place.grid, old, item.x, item.y, item.rot)
+		then
 			old.x, old.y, old.rot = item.x, item.y, item.rot
 			place.grid.items[old.uid] = old
 		elseif place.grid and not inside(place.parent, old) and Grid.findSpot(place.grid, old) then
@@ -304,7 +311,11 @@ function Inv.stow(holder: any, item: any, skip: any?, except: any?): boolean
 	end
 	for _, g in ipairs(list) do
 		-- El contenedor seguro solo se usa a mano, y nada entra dentro de sí mismo.
-		if g.slot ~= "secure" and g.grid ~= skip and not (except and except.grids and table.find(except.grids, g.grid)) then
+		if
+			g.slot ~= "secure"
+			and g.grid ~= skip
+			and not (except and except.grids and table.find(except.grids, g.grid))
+		then
 			if Grid.add(g.grid, item) then
 				return true
 			end
@@ -566,7 +577,17 @@ end
 
 ---------------------------------------------------------------- Guardado
 function Inv.pack(item: any): any
-	local d: any = { id = item.id, c = item.count, u = item.uses, d = item.dur, n = item.rounds, a = item.round, x = item.x, y = item.y, r = item.rot }
+	local d: any = {
+		id = item.id,
+		c = item.count,
+		u = item.uses,
+		d = item.dur,
+		n = item.rounds,
+		a = item.round,
+		x = item.x,
+		y = item.y,
+		r = item.rot,
+	}
 	if item.mag then
 		d.m = Inv.pack(item.mag)
 	end
@@ -593,7 +614,11 @@ function Inv.unpack(d: any): any
 	if not def then
 		return nil
 	end
-	local item = Grid.item(d.id, math.clamp(tonumber(d.c) or 1, 1, def.stack or 1), if def.uses then math.clamp(tonumber(d.u) or def.uses, 0, def.uses) else nil)
+	local item = Grid.item(
+		d.id,
+		math.clamp(tonumber(d.c) or 1, 1, def.stack or 1),
+		if def.uses then math.clamp(tonumber(d.u) or def.uses, 0, def.uses) else nil
+	)
 	if def.armor then
 		item.dur = math.clamp(tonumber(d.d) or def.armor.max, 0, def.armor.max)
 	end

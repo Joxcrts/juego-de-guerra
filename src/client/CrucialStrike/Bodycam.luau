@@ -40,6 +40,7 @@ local nextShot = 0
 local smooth = CFrame.new()
 local exhausted = false
 local drawn = 1 -- 0 = arma guardada, 1 = arma lista
+local nextRoofCheck, isUnderRoof = 0, false
 
 local view: Model? = nil
 local handle: BasePart? = nil
@@ -74,16 +75,30 @@ local function buildView(id: string?, mag: string?)
 	end
 	local pistol = id == "pm9"
 	local grip = if pistol then CFrame.new(0.01, -0.22, 0.12) else CFrame.new(0.01, -0.24, 0.36)
-	local fore = if pistol then CFrame.new(-0.07, -0.25, 0.08) else CFrame.new(-0.03, -0.12, if id == "sp9" then -0.52 elseif id == "svd" then -0.82 else -0.70)
+	local fore = if pistol
+		then CFrame.new(-0.07, -0.25, 0.08)
+		else CFrame.new(-0.03, -0.12, if id == "sp9" then -0.52 elseif id == "svd" then -0.82 else -0.70)
 	Models.attach({
 		-- Mano derecha en la empuñadura, izquierda en el guardamanos, y las mangas hacia el cuerpo.
 		{ "e", V(0.21, 0.26, 0.28), grip, glove, "Leather" },
 		{ "b", V(0.2, 0.06, 0.1), grip * CFrame.new(0, 0.05, -0.12), glove, "Leather" },
 		{ "b", V(0.2, 0.06, 0.1), grip * CFrame.new(0, -0.03, -0.12), glove, "Leather" },
-		{ "e", V(0.3, 0.3, 1.3), grip * CFrame.new(0.17, -0.22, 0.55) * CFrame.Angles(rad(24), rad(16), 0), sleeve, "Fabric" },
+		{
+			"e",
+			V(0.3, 0.3, 1.3),
+			grip * CFrame.new(0.17, -0.22, 0.55) * CFrame.Angles(rad(24), rad(16), 0),
+			sleeve,
+			"Fabric",
+		},
 		{ "e", V(0.24, 0.2, 0.32), fore, glove, "Leather" },
 		{ "b", V(0.05, 0.16, 0.26), fore * CFrame.new(0.1, 0.07, 0), glove, "Leather" },
-		{ "e", V(0.3, 0.3, 1.5), fore * CFrame.new(-0.27, -0.34, 0.6) * CFrame.Angles(rad(27), rad(-24), 0), sleeve, "Fabric" },
+		{
+			"e",
+			V(0.3, 0.3, 1.5),
+			fore * CFrame.new(-0.27, -0.34, 0.6) * CFrame.Angles(rad(27), rad(-24), 0),
+			sleeve,
+			"Fabric",
+		},
 	}, model, h)
 	local muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
@@ -134,6 +149,7 @@ function Bodycam.start(startYaw: number)
 	Bodycam.using, Bodycam.reloading, Bodycam.menuOpen = false, false, false
 	Bodycam.stamina, exhausted = M.Stamina, false
 	firing, aiming = false, false
+	nextRoofCheck, isUnderRoof = 0, false
 	smooth = CFrame.Angles(0, startYaw, 0)
 	Bodycam.active = true
 end
@@ -167,7 +183,8 @@ local cachedRayChar: Model? = nil
 local function rayParams(char: Model): RaycastParams
 	if cachedRayChar ~= char then
 		cachedRayChar = char
-		cachedRayParams.FilterDescendantsInstances = { char, workspace.CurrentCamera, workspace:FindFirstChild("Bags") or char }
+		cachedRayParams.FilterDescendantsInstances =
+			{ char, workspace.CurrentCamera, workspace:FindFirstChild("Bags") or char }
 	end
 	return cachedRayParams
 end
@@ -283,7 +300,6 @@ local function hideBody(char: Model)
 	end)
 end
 
-local nextRoofCheck, isUnderRoof = 0, false
 local nextFrontCheck, cachedPush = 0, 0
 
 local function update(dt: number)
@@ -323,8 +339,15 @@ local function update(dt: number)
 	local load = char:GetAttribute("Load") or 0
 	local speedMult = (char:GetAttribute("Speed") or 1) * (1 - load * 0.45)
 	local forward = humanoid.MoveDirection:Dot(CFrame.Angles(0, rad(yaw), 0).LookVector) > 0.3
-	local sprint = sprintKey and moving and forward and not aiming and not firing and not exhausted
-		and not Bodycam.using and not Bodycam.reloading and (char:GetAttribute("Speed") or 1) > 0.75
+	local sprint = sprintKey
+		and moving
+		and forward
+		and not aiming
+		and not firing
+		and not exhausted
+		and not Bodycam.using
+		and not Bodycam.reloading
+		and (char:GetAttribute("Speed") or 1) > 0.75
 	if sprint then
 		Bodycam.stamina = math.max(0, Bodycam.stamina - dt * (1 + load * 1.6))
 		if Bodycam.stamina == 0 then
@@ -357,7 +380,10 @@ local function update(dt: number)
 	root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, rad(yaw), 0)
 	local t = os.clock()
 	bob += dt * speed * 0.62
-	local swayMult = (if W then W.handling else 1) * (char:GetAttribute("Sway") or 1) * (1 + load * 0.5) * (1 + (1 - Bodycam.stamina / M.Stamina) * 1.2)
+	local swayMult = (if W then W.handling else 1)
+		* (char:GetAttribute("Sway") or 1)
+		* (1 + load * 0.5)
+		* (1 + (1 - Bodycam.stamina / M.Stamina) * 1.2)
 	local step = math.clamp(speed / 17, 0, 1) * C.Shake
 	shakePitch *= math.exp(-9 * dt)
 	shakeRoll *= math.exp(-8 * dt)
@@ -367,10 +393,19 @@ local function update(dt: number)
 	local pain = if char:GetAttribute("Pain") then 1 else 0
 	local idle = (0.35 + pain * 0.5) * C.Shake
 	local rot = CFrame.Angles(0, rad(yaw + noise(1, 0.5) * idle + math.sin(bob * 0.5) * step * 0.9), 0)
-		* CFrame.Angles(rad(pitch + shakePitch + noise(2, 0.6) * idle + math.abs(math.sin(bob * 0.5)) * -step * 1.5), 0, 0)
-		* CFrame.Angles(0, 0, rad(shakeRoll + noise(3, 0.4) * idle + pain * noise(9, 7) * 0.25 + math.cos(bob * 0.5) * step * 1.5))
+		* CFrame.Angles(
+			rad(pitch + shakePitch + noise(2, 0.6) * idle + math.abs(math.sin(bob * 0.5)) * -step * 1.5),
+			0,
+			0
+		)
+		* CFrame.Angles(
+			0,
+			0,
+			rad(shakeRoll + noise(3, 0.4) * idle + pain * noise(9, 7) * 0.25 + math.cos(bob * 0.5) * step * 1.5)
+		)
 	smooth = smooth:Lerp(rot, 1 - math.exp(-(if aiming then 34 else 24) * dt))
-	local offset = C.Offset + Vector3.new(math.sin(bob * 0.5) * 0.07, math.abs(math.cos(bob * 0.5)) * 0.11 - 0.05, 0) * step
+	local offset = C.Offset
+		+ Vector3.new(math.sin(bob * 0.5) * 0.07, math.abs(math.cos(bob * 0.5)) * 0.11 - 0.05, 0) * step
 	local origin = root.Position + Vector3.new(0, 0.6, 0)
 	local wanted = root.Position + CFrame.Angles(0, rad(yaw), 0) * offset
 	local params = rayParams(char)
@@ -407,18 +442,33 @@ local function update(dt: number)
 	end
 	local push = cachedPush
 	retract += (push - retract) * (1 - math.exp(-12 * dt))
-	local down = if sprint or Bodycam.using then 1 elseif Bodycam.reloading or os.clock() < Bodycam.loading then 0.55 else 0
+	local down = if sprint or Bodycam.using
+		then 1
+		elseif Bodycam.reloading or os.clock() < Bodycam.loading then 0.55
+		else 0
 	lower += (down - lower) * (1 - math.exp(-9 * dt))
 	local wobble = 0.35 * swayMult
 	local dirCF = camera.CFrame * CFrame.Angles(rad(gunPitch), rad(gunYaw), 0)
 	local pistol = id == "pm9"
-	local hip = CFrame.new(if pistol then 0.24 else 0.34, if pistol then -0.34 else -0.42, if pistol then -1.15 else -1.0) * CFrame.Angles(0, rad(1.5), 0)
+	local hip = CFrame.new(
+		if pistol then 0.24 else 0.34,
+		if pistol then -0.34 else -0.42,
+		if pistol then -1.15 else -1.0
+	) * CFrame.Angles(0, rad(1.5), 0)
 	local ads = CFrame.new(0, -(Rig.Sight[id] or 0.26), if pistol then -1.12 elseif id == "svd" then -0.72 else -0.84)
 	local place = hip:Lerp(ads, aim)
 	h.CFrame = dirCF
 		* place
-		* CFrame.new(math.sin(bob * 0.5) * 0.03 * step * (1 - aim * 0.85), -math.abs(math.cos(bob * 0.5)) * 0.03 * step * (1 - aim * 0.85) - lower * 0.22 - (1 - drawn) * 0.8, kick * 0.09 + retract * 0.7)
-		* CFrame.Angles(rad(noise(5, 0.7) * wobble * (1 - aim * 0.9) + kick * 1.2 - lower * 28 + retract * 22 - (1 - drawn) * 30), rad(noise(6, 0.6) * wobble * (1 - aim * 0.9) + lower * 24), rad(lower * 10))
+		* CFrame.new(
+			math.sin(bob * 0.5) * 0.03 * step * (1 - aim * 0.85),
+			-math.abs(math.cos(bob * 0.5)) * 0.03 * step * (1 - aim * 0.85) - lower * 0.22 - (1 - drawn) * 0.8,
+			kick * 0.09 + retract * 0.7
+		)
+		* CFrame.Angles(
+			rad(noise(5, 0.7) * wobble * (1 - aim * 0.9) + kick * 1.2 - lower * 28 + retract * 22 - (1 - drawn) * 30),
+			rad(noise(6, 0.6) * wobble * (1 - aim * 0.9) + lower * 24),
+			rad(lower * 10)
+		)
 
 	if laser then
 		laser.Transparency = 1
@@ -432,7 +482,14 @@ local function update(dt: number)
 		end
 	end
 
-	if firing and not Bodycam.reloading and lower < 0.4 and retract < 0.6 and drawn > 0.85 and os.clock() >= nextShot then
+	if
+		firing
+		and not Bodycam.reloading
+		and lower < 0.4
+		and retract < 0.6
+		and drawn > 0.85
+		and os.clock() >= nextShot
+	then
 		shoot(char, camera.CFrame)
 		if not W.auto then
 			firing = false
@@ -441,7 +498,6 @@ local function update(dt: number)
 end
 
 RunService:BindToRenderStep("CrucialBodycam", Enum.RenderPriority.Camera.Value + 5, update)
-
 
 -- API táctil para móviles y tablets (usada por MobileUi)
 function Bodycam.touchLook(delta: Vector2)

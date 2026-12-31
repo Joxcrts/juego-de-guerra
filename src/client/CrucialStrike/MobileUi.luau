@@ -132,7 +132,7 @@ UserInputService.TouchStarted:Connect(function(input, processed)
 	end
 end)
 
-UserInputService.TouchMoved:Connect(function(input, processed)
+UserInputService.TouchMoved:Connect(function(input, _)
 	if input == lookTouch and inRaid and not Bodycam.menuOpen then
 		local cur = Vector2.new(input.Position.X, input.Position.Y)
 		if lastPos then

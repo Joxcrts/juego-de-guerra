@@ -30,7 +30,10 @@ local function publish(e: any)
 	e.model:SetAttribute("Pain", Body.pain(e.body, os.clock()))
 	if e.player then
 		Core.send(e.player, "health", {
-			parts = e.body.parts, painless = math.max(0, e.body.painless - os.clock()), energy = e.body.energy, water = e.body.water,
+			parts = e.body.parts,
+			painless = math.max(0, e.body.painless - os.clock()),
+			energy = e.body.energy,
+			water = e.body.water,
 		})
 	end
 end
@@ -86,7 +89,14 @@ function Health.register(model: Model, player: Player?, holder: any, scale: numb
 	humanoid.MaxHealth = 100
 	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	local e = { model = model, humanoid = humanoid, player = player, holder = holder, body = Body.new(scale), onDeath = onDeath }
+	local e = {
+		model = model,
+		humanoid = humanoid,
+		player = player,
+		holder = holder,
+		body = Body.new(scale),
+		onDeath = onDeath,
+	}
 	Health.entities[model] = e
 	humanoid.Died:Connect(function()
 		die(e, e.lastAttacker)
@@ -114,9 +124,16 @@ function Health.damage(e: any, part: string, amount: number, attacker: any, woun
 	end
 	e.lastAttacker = attacker or e.lastAttacker
 	e.lastPart = part
-	Body.damage(e.body, part, amount, if wound == false then function()
-		return 1
-	end else math.random)
+	Body.damage(
+		e.body,
+		part,
+		amount,
+		if wound == false
+			then function()
+				return 1
+			end
+			else math.random
+	)
 	if e.player then
 		Core.send(e.player, "hurt", { part = part, amount = amount })
 	end
@@ -165,7 +182,12 @@ function Health.use(player: Player, uid: string, part: string?)
 	e.using = token
 	publish(e)
 	local function show(time: number, healing: boolean?)
-		Core.send(player, "using", { name = def.name, part = if def.food or def.painkiller then nil else Body.Names[target], time = time, healing = healing })
+		Core.send(player, "using", {
+			name = def.name,
+			part = if def.food or def.painkiller then nil else Body.Names[target],
+			time = time,
+			healing = healing,
+		})
 	end
 	-- Sigue siendo suyo y nadie ha cancelado.
 	local function valid(): boolean

@@ -222,7 +222,8 @@ end
 
 -- Filtra puntos de patrulla según zona preferida del tipo de enemigo.
 local function zonePool(points: { BasePart }, kind: string): { BasePart }
-	local want: { [string]: boolean }? = if kind == "jefe" then { militar = true }
+	local want: { [string]: boolean }? = if kind == "jefe"
+		then { militar = true }
 		elseif kind == "soldado" then { militar = true, industrial = true, residencial = true }
 		else nil
 	if not want then
@@ -278,9 +279,19 @@ local function create(map: Instance, points: { BasePart }, kind: string, spot: B
 		root:SetNetworkOwner(nil)
 	end)
 	local bot: any = {
-		model = model, root = root, humanoid = humanoid, map = map, path = {}, step = 1,
-		kind = kind, zonePoints = zonePool(points, kind),
-		type = info, title = info.name, holder = holder, weapon = weapon, round = weapon.mag.round,
+		model = model,
+		root = root,
+		humanoid = humanoid,
+		map = map,
+		path = {},
+		step = 1,
+		kind = kind,
+		zonePoints = zonePool(points, kind),
+		type = info,
+		title = info.name,
+		holder = holder,
+		weapon = weapon,
+		round = weapon.mag.round,
 	}
 	local e = Health.register(model, nil, holder, info.health, function(killer)
 		bot.dead = true

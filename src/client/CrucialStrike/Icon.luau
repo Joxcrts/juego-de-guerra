@@ -38,8 +38,11 @@ end
 
 local function blank(): any
 	return Ui.new("ViewportFrame", {
-		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 152, 156),
-		LightColor = Color3.fromRGB(225, 222, 212), LightDirection = Vector3.new(-0.6, -1, -0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(150, 152, 156),
+		LightColor = Color3.fromRGB(225, 222, 212),
+		LightDirection = Vector3.new(-0.6, -1, -0.5),
 	}, nil)
 end
 

@@ -13,7 +13,11 @@ Config.Raid = {
 Config.Stash = { w = 10, h = 30 } -- alijo del menú
 
 Config.Move = {
-	Walk = 10, Sprint = 17, Aim = 6, Stamina = 9, Recover = 1.4,
+	Walk = 10,
+	Sprint = 17,
+	Aim = 6,
+	Stamina = 9,
+	Recover = 1.4,
 	LightLoad = 18, -- kilos que llevas sin notarlo
 	HeavyLoad = 50, -- con este peso vas a la mitad de velocidad y casi sin resistencia
 }
@@ -47,9 +51,42 @@ Config.Bots = {
 	BossChance = 1, -- 1 = el jefe sale siempre, 0.3 = tres de cada diez veces
 	BossGuards = 2,
 	Types = {
-		saqueador = { name = "Saqueador", sight = 135, damage = 0.42, interval = 0.17, spread = 3.6, reaction = 0.85, walk = 7, chase = 12, health = 0.85, scale = 1 },
-		soldado = { name = "Contratista", sight = 180, damage = 0.45, interval = 0.12, spread = 2.5, reaction = 0.5, walk = 8, chase = 14, health = 1, scale = 1 },
-		jefe = { name = "El Barón", sight = 195, damage = 0.5, interval = 0.11, spread = 2.1, reaction = 0.4, walk = 6, chase = 13, health = 2.4, scale = 1.07 },
+		saqueador = {
+			name = "Saqueador",
+			sight = 135,
+			damage = 0.42,
+			interval = 0.17,
+			spread = 3.6,
+			reaction = 0.85,
+			walk = 7,
+			chase = 12,
+			health = 0.85,
+			scale = 1,
+		},
+		soldado = {
+			name = "Contratista",
+			sight = 180,
+			damage = 0.45,
+			interval = 0.12,
+			spread = 2.5,
+			reaction = 0.5,
+			walk = 8,
+			chase = 14,
+			health = 1,
+			scale = 1,
+		},
+		jefe = {
+			name = "El Barón",
+			sight = 195,
+			damage = 0.5,
+			interval = 0.11,
+			spread = 2.1,
+			reaction = 0.4,
+			walk = 6,
+			chase = 13,
+			health = 2.4,
+			scale = 1.07,
+		},
 	} :: { [string]: any },
 }
 
@@ -65,9 +102,12 @@ Config.VoiceVolume = 1
 
 -- Ambiente. Los bucles son de la biblioteca de Roblox; si importas ambiente.ogg, sustituye al viento.
 Config.Ambience = {
-	Wind = 9125515918, Indoor = 9125446278,
-	WindVolume = 0.35, IndoorVolume = 0.25,
-	EveryMin = 9, EveryMax = 24, -- segundos entre sonidos lejanos
+	Wind = 9125515918,
+	Indoor = 9125446278,
+	WindVolume = 0.35,
+	IndoorVolume = 0.25,
+	EveryMin = 9,
+	EveryMax = 24, -- segundos entre sonidos lejanos
 	Dust = 16, -- motas de polvo por segundo cerca de la cámara (0 = ninguna)
 	Fog = 5, -- bancos de niebla baja por segundo (0 = ninguno)
 }
@@ -151,9 +191,18 @@ Config.Library = {
 
 -- Sonidos de reserva: vienen con Roblox y se superponen en capas { archivo, velocidad, volumen, filtro, retraso }.
 -- El filtro "seco" quita graves (impactos) y "golpe" satura y quita cola (disparos).
-local BOOM, SNAP, HIT, CLICK = "rbxasset://sounds/impact_explosion_03.mp3", "rbxasset://sounds/snap.mp3", "rbxasset://sounds/collide.wav", "rbxasset://sounds/switch.wav"
+local BOOM, SNAP, HIT, CLICK =
+	"rbxasset://sounds/impact_explosion_03.mp3",
+	"rbxasset://sounds/snap.mp3",
+	"rbxasset://sounds/collide.wav",
+	"rbxasset://sounds/switch.wav"
 Config.Fallback = {
-	shot = { { BOOM, 2.7, 0.9, "golpe" }, { SNAP, 0.75, 1, "golpe" }, { SNAP, 1.9, 0.5, "seco" }, { CLICK, 1.6, 0.15, "seco", 0.05 } },
+	shot = {
+		{ BOOM, 2.7, 0.9, "golpe" },
+		{ SNAP, 0.75, 1, "golpe" },
+		{ SNAP, 1.9, 0.5, "seco" },
+		{ CLICK, 1.6, 0.15, "seco", 0.05 },
+	},
 	shot_far = { { BOOM, 1.5, 0.7, "lejos" }, { SNAP, 0.45, 0.4, "lejos" } },
 	concrete = { { SNAP, 1.15, 1, "seco" }, { HIT, 2.2, 0.5, "seco" }, { SNAP, 2.6, 0.25, "seco", 0.06 } },
 	metal = { { SNAP, 1.9, 0.8, "seco" }, { "rbxasset://sounds/unsheath.wav", 1.7, 0.5, "seco" } },
@@ -201,6 +250,5 @@ Config.Fallback = {
 		{ "rbxassetid://9118027586", 0.8, 0.2, nil, 2.9 },
 	},
 } :: { [string]: { { any } } }
-
 
 return Config

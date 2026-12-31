@@ -11,7 +11,8 @@ end
 function Grid.item(id: string, count: number?, uses: number?): any
 	local def = assert(Items.Defs[id], "Objeto desconocido: " .. tostring(id))
 	nextUid += 1
-	local item: any = { uid = "i" .. nextUid, id = id, count = count or 1, uses = uses or def.uses, x = 1, y = 1, rot = false }
+	local item: any =
+		{ uid = "i" .. nextUid, id = id, count = count or 1, uses = uses or def.uses, x = 1, y = 1, rot = false }
 	if def.armor then
 		item.dur = def.armor.max
 	elseif def.mag then
