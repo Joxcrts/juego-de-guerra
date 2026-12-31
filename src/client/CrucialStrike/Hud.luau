@@ -298,6 +298,7 @@ local weaponName = Ui.label({
 	TextColor3 = Ui.Text,
 }, weaponCard)
 local ammo = Ui.label({
+	Text = "",
 	Position = UDim2.fromOffset(12, 26),
 	Size = UDim2.new(1, -24, 0, 18),
 	TextXAlignment = Enum.TextXAlignment.Right,
