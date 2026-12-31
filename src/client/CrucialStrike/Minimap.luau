@@ -12,8 +12,15 @@ local MAX_SHAPES = 420
 local TOP = 72 -- debajo del reloj
 local BUILDING, WALL = Color3.fromRGB(132, 134, 124), Color3.fromRGB(176, 174, 160)
 local ROAD, TRAIL = Color3.fromRGB(62, 66, 66), Color3.fromRGB(94, 80, 60)
-local SKIP =
-	{ BosqueRealista3D = true, VegetacionBaja_CS = true, Loot = true, Spawns = true, Extracts = true, Patrol = true }
+local SKIP = {
+	BosqueRealista3D = true,
+	VegetacionBaja_CS = true,
+	VegetacionCamuflaje = true,
+	Loot = true,
+	Spawns = true,
+	Extracts = true,
+	Patrol = true,
+}
 
 type Shape = { frame: Frame, x: number, z: number, reach: number }
 
@@ -118,9 +125,11 @@ local function scan(mapName: string): number?
 	if map then
 		visit(map)
 	end
-	local tactical = workspace:FindFirstChild("TacticalStructures")
-	if tactical then
-		visit(tactical)
+	for _, name in ipairs({ "TacticalStructures", "MapExpansion" }) do
+		local built = workspace:FindFirstChild(name)
+		if built then
+			visit(built)
+		end
 	end
 	if token ~= scanToken then
 		return nil

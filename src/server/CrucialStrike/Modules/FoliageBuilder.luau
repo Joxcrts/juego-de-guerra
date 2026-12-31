@@ -460,9 +460,11 @@ function FoliageBuilder.buildAll(): { bushes: number, trees: number, logs: numbe
 	if maps then
 		table.insert(filterList, maps)
 	end
-	local tactical = workspace:FindFirstChild("TacticalStructures")
-	if tactical then
-		table.insert(filterList, tactical)
+	for _, name in ipairs({ "TacticalStructures", "MapExpansion", "ReliefPatches" }) do
+		local built = workspace:FindFirstChild(name)
+		if built then
+			table.insert(filterList, built)
+		end
 	end
 	rayParams.FilterDescendantsInstances = filterList
 	overlapParams.FilterDescendantsInstances = filterList

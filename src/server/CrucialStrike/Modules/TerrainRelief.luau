@@ -63,6 +63,26 @@ local function vegetationFolders(): { Instance }
 			end
 		end
 	end
+	local expansion = workspace:FindFirstChild("MapExpansion")
+	local camouflage = expansion and expansion:FindFirstChild("VegetacionCamuflaje")
+	if camouflage then
+		table.insert(out, camouflage)
+	end
+	return out
+end
+
+-- Plantas sueltas de una carpeta, aunque estén agrupadas en subcarpetas.
+local function plantsIn(folder: Instance): { PVInstance }
+	local out: { PVInstance } = {}
+	for _, item in ipairs(folder:GetChildren()) do
+		if item:IsA("PVInstance") then
+			table.insert(out, item)
+		elseif item:IsA("Folder") then
+			for _, plant in ipairs(plantsIn(item)) do
+				table.insert(out, plant)
+			end
+		end
+	end
 	return out
 end
 
@@ -77,7 +97,7 @@ end
 -- Deja el terreno y la vegetación como estaban antes de la primera ejecución.
 local function restoreOriginal(): boolean
 	for _, folder in ipairs(vegetationFolders()) do
-		for _, item in ipairs(folder:GetChildren()) do
+		for _, item in ipairs(plantsIn(folder)) do
 			local dy = item:GetAttribute(LIFT_ATTR)
 			if type(dy) == "number" then
 				moveY(item, -dy)
@@ -211,7 +231,22 @@ local function build(): { cells: number, craters: number, lifted: number }
 	local region = Region3.new(Vector3.new(-HALF, MIN_Y, -HALF), Vector3.new(HALF, MAX_Y, HALF))
 	local materials, occupancy = terrain:ReadVoxels(region, CELL)
 	local layers = (MAX_Y - MIN_Y) / CELL
-	local tactical = workspace:FindFirstChild("TacticalStructures")
+	-- Construcciones hechas aparte: el relieve las rodea aunque su suelo sea de pasto.
+	local built: { Instance } = {}
+	for _, name in ipairs({ "TacticalStructures", "MapExpansion", "ReliefPatches" }) do
+		local f = workspace:FindFirstChild(name)
+		if f then
+			table.insert(built, f)
+		end
+	end
+	local function isBuilt(inst: Instance): boolean
+		for _, f in ipairs(built) do
+			if inst:IsDescendantOf(f) then
+				return true
+			end
+		end
+		return false
+	end
 
 	-- 1) Suelo actual y obstáculos
 	local ground: { number } = table.create(N * N, 0)
@@ -225,7 +260,7 @@ local function build(): { cells: number, craters: number, lifted: number }
 				and hit.Normal.Y > 0.7
 				and hit.Position.Y > MIN_Y + 8
 				and hit.Position.Y < MAX_Y - C.MaxHeight - 8
-				and not (tactical and hit.Instance:IsDescendantOf(tactical))
+				and not isBuilt(hit.Instance)
 			if free and hit then
 				local y = hit.Position.Y
 				ground[(i - 1) * N + j] = y
@@ -338,18 +373,16 @@ local function build(): { cells: number, craters: number, lifted: number }
 	-- 4) Subir árboles y plantas que ya estaban en el mapa
 	local lifted = 0
 	for _, folder in ipairs(vegetation) do
-		for _, item in ipairs(folder:GetChildren()) do
-			if item:IsA("PVInstance") then
-				local pos = item:GetPivot().Position
-				local i, j = math.floor((pos.X + HALF) / CELL) + 1, math.floor((pos.Z + HALF) / CELL) + 1
-				if i >= 1 and i <= N and j >= 1 and j <= N and dist[(i - 1) * N + j] > 0 then
-					local hit = workspace:Raycast(Vector3.new(pos.X, 150, pos.Z), Vector3.new(0, -200, 0), rays)
-					local dy = if hit then hit.Position.Y - ground[(i - 1) * N + j] else 0
-					if dy > 0.05 and dy < C.MaxHeight + 5 then
-						moveY(item, dy)
-						item:SetAttribute(LIFT_ATTR, dy)
-						lifted += 1
-					end
+		for _, item in ipairs(plantsIn(folder)) do
+			local pos = item:GetPivot().Position
+			local i, j = math.floor((pos.X + HALF) / CELL) + 1, math.floor((pos.Z + HALF) / CELL) + 1
+			if i >= 1 and i <= N and j >= 1 and j <= N and dist[(i - 1) * N + j] > 0 then
+				local hit = workspace:Raycast(Vector3.new(pos.X, 150, pos.Z), Vector3.new(0, -200, 0), rays)
+				local dy = if hit then hit.Position.Y - ground[(i - 1) * N + j] else 0
+				if dy > 0.05 and dy < C.MaxHeight + 5 then
+					moveY(item, dy)
+					item:SetAttribute(LIFT_ATTR, dy)
+					lifted += 1
 				end
 			end
 		end
