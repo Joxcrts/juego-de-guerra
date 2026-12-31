@@ -24,7 +24,11 @@ end
 function Loadouts.found(id: string, count: number?): any
 	local def = Items.Defs[id]
 	local ammo = if def.weapon then def.weapon.cal elseif def.mag then def.mag.cal else nil
-	local round = if ammo == "762" then "a762_ps" elseif ammo == "762r" then "a762r_lps" elseif ammo == "12g" then "a12g_buck" else "a9_fmj"
+	local round = if ammo == "762"
+		then "a762_ps"
+		elseif ammo == "762r" then "a762r_lps"
+		elseif ammo == "12g" then "a12g_buck"
+		else "a9_fmj"
 	if def.weapon then
 		return Loadouts.gun(id, round, math.random(3, 20))
 	elseif def.mag then
@@ -46,7 +50,14 @@ function Loadouts.starter(stash: any, me: any)
 	end
 	me.slots.primary = Loadouts.gun("kv7", "a762_ps")
 	me.slots.holster = Loadouts.gun("pm9", "a9_fmj")
-	for slot, id in pairs({ armor = "chaleco_medio", rig = "rig_tactico", helmet = "casco_tactico", headset = "auriculares", face = "pasamontanas", backpack = "mochila_tactica" }) do
+	for slot, id in pairs({
+		armor = "chaleco_medio",
+		rig = "rig_tactico",
+		helmet = "casco_tactico",
+		headset = "auriculares",
+		face = "pasamontanas",
+		backpack = "mochila_tactica",
+	}) do
 		me.slots[slot] = Grid.item(id)
 	end
 	for _ = 1, 3 do
@@ -67,7 +78,23 @@ function Loadouts.starter(stash: any, me: any)
 		add(Loadouts.mag("mag_sp9", "a9_fmj"))
 	end
 	add(Loadouts.mag("mag_pm9", "a9_fmj"))
-	for _, i in ipairs({ { "a762_ps", 60 }, { "a762_ps", 60 }, { "a9_fmj", 50 }, { "a762_bp", 20 }, { "botiquin", 1 }, { "botiquin", 1 }, { "venda", 1 }, { "venda", 1 }, { "torniquete", 1 }, { "torniquete", 1 }, { "ferula", 1 }, { "analgesico", 1 }, { "cirugia", 1 }, { "agua", 1 }, { "conserva", 1 } }) do
+	for _, i in ipairs({
+		{ "a762_ps", 60 },
+		{ "a762_ps", 60 },
+		{ "a9_fmj", 50 },
+		{ "a762_bp", 20 },
+		{ "botiquin", 1 },
+		{ "botiquin", 1 },
+		{ "venda", 1 },
+		{ "venda", 1 },
+		{ "torniquete", 1 },
+		{ "torniquete", 1 },
+		{ "ferula", 1 },
+		{ "analgesico", 1 },
+		{ "cirugia", 1 },
+		{ "agua", 1 },
+		{ "conserva", 1 },
+	}) do
 		add(Grid.item(i[1] :: string, i[2] :: number))
 	end
 end

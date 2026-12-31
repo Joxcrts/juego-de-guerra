@@ -124,23 +124,25 @@ end
 
 -- Arranca listeners globales de MarketplaceService (GamePassFinished + ProcessReceipt idempotente).
 function Monetization.start()
-	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, passAssetId: number, purchased: boolean)
-		if not purchased then
-			return
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(
+		function(player: Player, passAssetId: number, purchased: boolean)
+			if not purchased then
+				return
+			end
+			local pass = Store.PassByAsset[passAssetId]
+			local s = Core.sessions[player]
+			if pass and s then
+				s.passes = s.passes or {}
+				s.passes[pass.id] = true
+				Monetization.applyPerks(s)
+				s.dirty = true
+				Core.sendInv(player)
+				Core.sendProfile(player)
+				Core.notice(player, "¡Mejora VIP activada: " .. pass.title .. "!")
+				task.spawn(Core.save, s, true)
+			end
 		end
-		local pass = Store.PassByAsset[passAssetId]
-		local s = Core.sessions[player]
-		if pass and s then
-			s.passes = s.passes or {}
-			s.passes[pass.id] = true
-			Monetization.applyPerks(s)
-			s.dirty = true
-			Core.sendInv(player)
-			Core.sendProfile(player)
-			Core.notice(player, "¡Mejora VIP activada: " .. pass.title .. "!")
-			task.spawn(Core.save, s, true)
-		end
-	end)
+	)
 
 	MarketplaceService.ProcessReceipt = function(receiptInfo: any)
 		local player = Players:GetPlayerByUserId(receiptInfo.PlayerId)

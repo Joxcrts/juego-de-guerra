@@ -43,7 +43,9 @@ local function pickHiddenSpawn(map: Instance, selfSession: any): BasePart
 	local reservedSet: { [BasePart]: boolean } = {}
 	for otherPlayer, otherS in pairs(Core.sessions) do
 		if otherS ~= selfSession then
-			if otherS.reservedSpawn and (otherS.state == "loading" or (otherS.started and now - otherS.started < 30)) then
+			if
+				otherS.reservedSpawn and (otherS.state == "loading" or (otherS.started and now - otherS.started < 30))
+			then
 				reservedSet[otherS.reservedSpawn] = true
 				table.insert(otherPositions, otherS.reservedSpawn.Position)
 			end
@@ -231,7 +233,14 @@ function Raid.deploy(player: Player, mapName: any)
 				Raid.onPlayerKill(killer, player)
 			end
 		end
-		finish(s, "dead", if typeof(killer) == "Instance" then killer.Name elseif killer and killer.title then killer.title else "las heridas")
+		finish(
+			s,
+			"dead",
+			if typeof(killer) == "Instance"
+				then killer.Name
+				elseif killer and killer.title then killer.title
+				else "las heridas"
+		)
 	end)
 	s.health = e.body
 	e.body.energy = math.max(Config.Survival.MinStart, s.vitals.energy)
@@ -247,7 +256,12 @@ function Raid.deploy(player: Player, mapName: any)
 	for _, zone in ipairs(map.Extracts:GetChildren()) do
 		table.insert(extracts, { name = zone.Name, position = zone.Position })
 	end
-	Core.send(player, "raid", { map = map.Name, time = Config.Raid.Duration, extracts = extracts, yaw = select(2, best.CFrame:ToOrientation()) })
+	Core.send(player, "raid", {
+		map = map.Name,
+		time = Config.Raid.Duration,
+		extracts = extracts,
+		yaw = select(2, best.CFrame:ToOrientation()),
+	})
 	Gear.refresh(s)
 	Core.sendInv(player)
 	Health.publish(e)
@@ -269,7 +283,11 @@ function Raid.start()
 					local inside = nil
 					for _, zone in ipairs(s.map.Extracts:GetChildren()) do
 						local p = zone.CFrame:PointToObjectSpace(root.Position)
-						if math.abs(p.X) < zone.Size.X / 2 and math.abs(p.Y) < zone.Size.Y / 2 and math.abs(p.Z) < zone.Size.Z / 2 then
+						if
+							math.abs(p.X) < zone.Size.X / 2
+							and math.abs(p.Y) < zone.Size.Y / 2
+							and math.abs(p.Z) < zone.Size.Z / 2
+						then
 							inside = zone
 						end
 					end

@@ -17,8 +17,11 @@ end
 function Gear.send(s: any, show: boolean?)
 	local w = Gear.weapon(s)
 	Core.send(s.player, "weapon", {
-		id = w and w.id, slot = s.weapon, mag = w and w.mag and w.mag.id,
-		rounds = if w and w.mag then w.mag.rounds else 0, show = show,
+		id = w and w.id,
+		slot = s.weapon,
+		mag = w and w.mag and w.mag.id,
+		rounds = if w and w.mag then w.mag.rounds else 0,
+		show = show,
 	})
 end
 

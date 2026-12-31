@@ -15,7 +15,8 @@ AtmosphereSetup.apply()
 
 Players.CharacterAutoLoads = false
 
-local PARTS = { Head = true, Chest = true, Stomach = true, LeftArm = true, RightArm = true, LeftLeg = true, RightLeg = true }
+local PARTS =
+	{ Head = true, Chest = true, Stomach = true, LeftArm = true, RightArm = true, LeftLeg = true, RightLeg = true }
 
 local actions: { [string]: (Player, ...any) -> () } = {
 	deploy = Raid.deploy,

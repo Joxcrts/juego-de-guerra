@@ -57,8 +57,16 @@ local function viewItem(item: any, seen: any, slot: boolean?): any
 		return { uid = item.uid, hidden = true, w = w, h = h, x = item.x, y = item.y }
 	end
 	local v: any = {
-		uid = item.uid, id = item.id, count = item.count, uses = item.uses, dur = item.dur,
-		rounds = item.rounds, round = item.round, x = item.x, y = item.y, rot = item.rot,
+		uid = item.uid,
+		id = item.id,
+		count = item.count,
+		uses = item.uses,
+		dur = item.dur,
+		rounds = item.rounds,
+		round = item.round,
+		x = item.x,
+		y = item.y,
+		rot = item.rot,
 	}
 	if item.mag then
 		v.mag = viewItem(item.mag, nil)
@@ -140,8 +148,14 @@ function Core.sendMenu(player: Player)
 	end
 	Core.sendInv(player)
 	Core.send(player, "menu", {
-		maps = maps, stats = s.stats, value = Inv.value(s.stash) + Inv.value(s.me),
-		money = s.money or 0, quests = s.quests or {}, passes = s.passes or {}, saved = s.canSave, vitals = s.vitals,
+		maps = maps,
+		stats = s.stats,
+		value = Inv.value(s.stash) + Inv.value(s.me),
+		money = s.money or 0,
+		quests = s.quests or {},
+		passes = s.passes or {},
+		saved = s.canSave,
+		vitals = s.vitals,
 	})
 end
 
@@ -205,7 +219,8 @@ function Core.load(player: Player)
 		if type(data.quests) == "table" then
 			for qid, qst in pairs(data.quests) do
 				if type(qid) == "string" and type(qst) == "table" then
-					s.quests[qid] = { progress = math.max(0, tonumber(qst.progress) or 0), claimed = qst.claimed == true }
+					s.quests[qid] =
+						{ progress = math.max(0, tonumber(qst.progress) or 0), claimed = qst.claimed == true }
 				end
 			end
 		end
@@ -232,9 +247,14 @@ function Core.save(s: any, keepGear: boolean?)
 	end
 	local all = keepGear or s.state == "menu"
 	local data = {
-		stash = Inv.packGrid(s.stash), me = Inv.packHolder(s.me, if all then nil else "secure"),
-		money = s.money or 0, quests = s.quests or {}, passes = s.passes or {}, receipts = s.receipts or {},
-		stats = s.stats, vitals = s.vitals,
+		stash = Inv.packGrid(s.stash),
+		me = Inv.packHolder(s.me, if all then nil else "secure"),
+		money = s.money or 0,
+		quests = s.quests or {},
+		passes = s.passes or {},
+		receipts = s.receipts or {},
+		stats = s.stats,
+		vitals = s.vitals,
 	}
 	local ok, err = pcall(function()
 		store:UpdateAsync(key(s.player), function()

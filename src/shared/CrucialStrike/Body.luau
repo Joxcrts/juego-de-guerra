@@ -5,21 +5,43 @@ local Body = {}
 
 Body.Order = { "Head", "Chest", "Stomach", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
 Body.Names = {
-	Head = "Cabeza", Chest = "Pecho", Stomach = "Abdomen", LeftArm = "Brazo izq.",
-	RightArm = "Brazo der.", LeftLeg = "Pierna izq.", RightLeg = "Pierna der.",
+	Head = "Cabeza",
+	Chest = "Pecho",
+	Stomach = "Abdomen",
+	LeftArm = "Brazo izq.",
+	RightArm = "Brazo der.",
+	LeftLeg = "Pierna izq.",
+	RightLeg = "Pierna der.",
 } :: { [string]: string }
-Body.Max = { Head = 40, Chest = 90, Stomach = 75, LeftArm = 55, RightArm = 55, LeftLeg = 65, RightLeg = 65 } :: { [string]: number }
+Body.Max =
+	{ Head = 40, Chest = 90, Stomach = 75, LeftArm = 55, RightArm = 55, LeftLeg = 65, RightLeg = 65 } :: { [string]: number }
 
 local VITAL = { Head = true, Chest = true } :: { [string]: boolean }
 local LIMB = { LeftArm = true, RightArm = true, LeftLeg = true, RightLeg = true } :: { [string]: boolean }
 
 -- Nombre de la pieza golpeada (R6 y R15) => parte del cuerpo.
 local MAP = {
-	Head = "Head", Torso = "Chest", UpperTorso = "Chest", LowerTorso = "Stomach", HumanoidRootPart = "Chest",
-	["Left Arm"] = "LeftArm", LeftUpperArm = "LeftArm", LeftLowerArm = "LeftArm", LeftHand = "LeftArm",
-	["Right Arm"] = "RightArm", RightUpperArm = "RightArm", RightLowerArm = "RightArm", RightHand = "RightArm",
-	["Left Leg"] = "LeftLeg", LeftUpperLeg = "LeftLeg", LeftLowerLeg = "LeftLeg", LeftFoot = "LeftLeg",
-	["Right Leg"] = "RightLeg", RightUpperLeg = "RightLeg", RightLowerLeg = "RightLeg", RightFoot = "RightLeg",
+	Head = "Head",
+	Torso = "Chest",
+	UpperTorso = "Chest",
+	LowerTorso = "Stomach",
+	HumanoidRootPart = "Chest",
+	["Left Arm"] = "LeftArm",
+	LeftUpperArm = "LeftArm",
+	LeftLowerArm = "LeftArm",
+	LeftHand = "LeftArm",
+	["Right Arm"] = "RightArm",
+	RightUpperArm = "RightArm",
+	RightLowerArm = "RightArm",
+	RightHand = "RightArm",
+	["Left Leg"] = "LeftLeg",
+	LeftUpperLeg = "LeftLeg",
+	LeftLowerLeg = "LeftLeg",
+	LeftFoot = "LeftLeg",
+	["Right Leg"] = "RightLeg",
+	RightUpperLeg = "RightLeg",
+	RightLowerLeg = "RightLeg",
+	RightFoot = "RightLeg",
 } :: { [string]: string }
 
 -- relY: altura del impacto respecto al centro del torso (el torso R6 es una sola pieza).
@@ -42,7 +64,7 @@ end
 
 function Body.total(s: any): (number, number)
 	local hp, max = 0, 0
-	for name, p in pairs(s.parts) do
+	for _, p in pairs(s.parts) do
 		hp += p.hp
 		max += p.full
 	end

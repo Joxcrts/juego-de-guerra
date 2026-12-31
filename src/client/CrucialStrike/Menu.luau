@@ -13,19 +13,45 @@ local gui = Ui.screen("Menu", 12)
 gui.Enabled = false
 
 -- Barra superior táctica (72px) con acento dorado superior y diseño adaptable
-local bar = Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 72), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.04 }, gui)
+local bar =
+	Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 72), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.04 }, gui)
 Ui.new("Frame", { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Ui.Accent, BackgroundTransparency = 0.35 }, bar)
 Ui.new("Frame", { Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Ui.Line }, bar)
 
 -- Identidad del juego (izquierda)
-local brandBox = Ui.new("Frame", { Position = UDim2.fromOffset(16, 10), Size = UDim2.fromOffset(220, 52), BackgroundTransparency = 1 }, bar)
-Ui.label({ Text = "GOLPE CRUCIAL", Position = UDim2.fromOffset(0, 2), Size = UDim2.fromOffset(220, 26), TextSize = 23, Font = Enum.Font.GothamBlack, TextColor3 = Ui.Text }, brandBox)
-local liveDot = Ui.new("Frame", { Position = UDim2.fromOffset(2, 34), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = Ui.Green }, brandBox)
+local brandBox = Ui.new(
+	"Frame",
+	{ Position = UDim2.fromOffset(16, 10), Size = UDim2.fromOffset(220, 52), BackgroundTransparency = 1 },
+	bar
+)
+Ui.label({
+	Text = "GOLPE CRUCIAL",
+	Position = UDim2.fromOffset(0, 2),
+	Size = UDim2.fromOffset(220, 26),
+	TextSize = 23,
+	Font = Enum.Font.GothamBlack,
+	TextColor3 = Ui.Text,
+}, brandBox)
+local liveDot = Ui.new(
+	"Frame",
+	{ Position = UDim2.fromOffset(2, 34), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = Ui.Green },
+	brandBox
+)
 Ui.corner(liveDot, 8)
-local subInfo = Ui.label({ Text = "ZONA DE GUERRA · EN LÍNEA", Position = UDim2.fromOffset(16, 30), Size = UDim2.fromOffset(204, 16), TextSize = 11, TextColor3 = Ui.Dim }, brandBox)
+local subInfo = Ui.label({
+	Text = "ZONA DE GUERRA · EN LÍNEA",
+	Position = UDim2.fromOffset(16, 30),
+	Size = UDim2.fromOffset(204, 16),
+	TextSize = 11,
+	TextColor3 = Ui.Dim,
+}, brandBox)
 
 -- Pestañas de navegación del Hub (Alijo / Comerciante / Misiones / Tienda R$)
-local navFrame = Ui.new("Frame", { Position = UDim2.fromOffset(236, 14), Size = UDim2.fromOffset(490, 44), BackgroundTransparency = 1 }, bar)
+local navFrame = Ui.new(
+	"Frame",
+	{ Position = UDim2.fromOffset(236, 14), Size = UDim2.fromOffset(490, 44), BackgroundTransparency = 1 },
+	bar
+)
 local tabBtns: { [string]: TextButton } = {}
 local tabLines: { [string]: Frame } = {}
 local tabDefs = {
@@ -53,7 +79,7 @@ for _, td in ipairs(tabDefs) do
 	Ui.stroke(b, if isRobux then Ui.Accent else Ui.Line)
 	local underline = Ui.new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, 0),
+		Position = UDim2.fromScale(0.5, 1),
 		Size = UDim2.new(0.82, 0, 0, 3),
 		BackgroundColor3 = Ui.Accent,
 		Visible = false,
@@ -61,10 +87,17 @@ for _, td in ipairs(tabDefs) do
 	Ui.corner(underline, 2)
 	tabBtns[key] = b
 	tabLines[key] = underline
-	Ui.hover(b,
-		function() return if activeTab == key then Color3.fromRGB(58, 52, 32) elseif isRobux then Color3.fromRGB(48, 42, 24) else Ui.Panel end,
-		function() return if activeTab == key then Color3.fromRGB(68, 60, 38) elseif isRobux then Color3.fromRGB(64, 56, 32) else Ui.Surface end
-	)
+	Ui.hover(b, function()
+		return if activeTab == key
+			then Color3.fromRGB(58, 52, 32)
+			elseif isRobux then Color3.fromRGB(48, 42, 24)
+			else Ui.Panel
+	end, function()
+		return if activeTab == key
+			then Color3.fromRGB(68, 60, 38)
+			elseif isRobux then Color3.fromRGB(64, 56, 32)
+			else Ui.Surface
+	end)
 end
 
 -- Insignia de misiones listas para reclamar
@@ -103,7 +136,11 @@ local perfBtn = Ui.new("TextButton", {
 }, rightBox)
 Ui.corner(perfBtn, 5)
 Ui.stroke(perfBtn, Ui.Line)
-Ui.hover(perfBtn, function() return Ui.Panel end, function() return Ui.Surface end)
+Ui.hover(perfBtn, function()
+	return Ui.Panel
+end, function()
+	return Ui.Surface
+end)
 local function syncPerfBtn()
 	local m = Perf.mode()
 	perfBtn.Text = "FPS\n" .. Perf.label()
@@ -115,25 +152,76 @@ end)
 Perf.onChange(syncPerfBtn)
 syncPerfBtn()
 
-local walletPill = Ui.new("Frame", { Position = UDim2.fromOffset(98, 2), Size = UDim2.fromOffset(172, 44), BackgroundColor3 = Color3.fromRGB(18, 24, 20) }, rightBox)
+local walletPill = Ui.new("Frame", {
+	Position = UDim2.fromOffset(98, 2),
+	Size = UDim2.fromOffset(172, 44),
+	BackgroundColor3 = Color3.fromRGB(18, 24, 20),
+}, rightBox)
 Ui.corner(walletPill, 5)
 Ui.stroke(walletPill, Color3.fromRGB(64, 96, 68))
-local moneyText = Ui.label({ Text = "50.000 ₽", Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -16, 0, 20), TextSize = 16, Font = Enum.Font.GothamBold, TextColor3 = Ui.Green }, walletPill)
-local statsText = Ui.label({ Text = "Extr. 0  ·  Bajas 0", Position = UDim2.fromOffset(10, 24), Size = UDim2.new(1, -16, 0, 16), TextSize = 11, TextColor3 = Ui.Dim }, walletPill)
+local moneyText = Ui.label({
+	Text = "50.000 ₽",
+	Position = UDim2.fromOffset(10, 4),
+	Size = UDim2.new(1, -16, 0, 20),
+	TextSize = 16,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Green,
+}, walletPill)
+local statsText = Ui.label({
+	Text = "Extr. 0  ·  Bajas 0",
+	Position = UDim2.fromOffset(10, 24),
+	Size = UDim2.new(1, -16, 0, 16),
+	TextSize = 11,
+	TextColor3 = Ui.Dim,
+}, walletPill)
 
-local place = Ui.new("TextButton", { Position = UDim2.fromOffset(278, 2), Size = UDim2.fromOffset(162, 44), TextSize = 12, Font = Enum.Font.GothamBold, TextWrapped = true, BackgroundColor3 = Ui.Panel }, rightBox)
+local place = Ui.new("TextButton", {
+	Position = UDim2.fromOffset(278, 2),
+	Size = UDim2.fromOffset(162, 44),
+	TextSize = 12,
+	Font = Enum.Font.GothamBold,
+	TextWrapped = true,
+	BackgroundColor3 = Ui.Panel,
+}, rightBox)
 Ui.corner(place, 5)
 Ui.stroke(place)
-Ui.hover(place, function() return Ui.Panel end, function() return Ui.Surface end)
+Ui.hover(place, function()
+	return Ui.Panel
+end, function()
+	return Ui.Surface
+end)
 
-local kit = Ui.new("TextButton", { Position = UDim2.fromOffset(448, 2), Size = UDim2.fromOffset(132, 44), Text = "EQUIPAR RÁPIDO", TextSize = 12, Font = Enum.Font.GothamBold, BackgroundColor3 = Ui.Panel }, rightBox)
+local kit = Ui.new("TextButton", {
+	Position = UDim2.fromOffset(448, 2),
+	Size = UDim2.fromOffset(132, 44),
+	Text = "EQUIPAR RÁPIDO",
+	TextSize = 12,
+	Font = Enum.Font.GothamBold,
+	BackgroundColor3 = Ui.Panel,
+}, rightBox)
 Ui.corner(kit, 5)
 Ui.stroke(kit)
-Ui.hover(kit, function() return Ui.Panel end, function() return Ui.Surface end)
+Ui.hover(kit, function()
+	return Ui.Panel
+end, function()
+	return Ui.Surface
+end)
 
-local go = Ui.new("TextButton", { Position = UDim2.fromOffset(588, 2), Size = UDim2.fromOffset(160, 44), Text = "▶ DESPLEGAR", TextSize = 16, Font = Enum.Font.GothamBlack, BackgroundColor3 = Ui.Accent, TextColor3 = Color3.fromRGB(18, 18, 14) }, rightBox)
+local go = Ui.new("TextButton", {
+	Position = UDim2.fromOffset(588, 2),
+	Size = UDim2.fromOffset(160, 44),
+	Text = "▶ DESPLEGAR",
+	TextSize = 16,
+	Font = Enum.Font.GothamBlack,
+	BackgroundColor3 = Ui.Accent,
+	TextColor3 = Color3.fromRGB(18, 18, 14),
+}, rightBox)
 Ui.corner(go, 5)
-Ui.hover(go, function() return Ui.Accent end, function() return Color3.fromRGB(228, 204, 134) end)
+Ui.hover(go, function()
+	return Ui.Accent
+end, function()
+	return Color3.fromRGB(228, 204, 134)
+end)
 
 -- Escalado automático de la barra superior para pantallas pequeñas o móviles
 local barScale = Ui.new("UIScale", {}, bar)
@@ -161,7 +249,10 @@ local function styleTabs()
 	for name, btn in pairs(tabBtns) do
 		local on = name == activeTab
 		local isRobux = name == "robux"
-		btn.BackgroundColor3 = if on then Color3.fromRGB(58, 52, 32) elseif isRobux then Color3.fromRGB(48, 42, 24) else Ui.Panel
+		btn.BackgroundColor3 = if on
+			then Color3.fromRGB(58, 52, 32)
+			elseif isRobux then Color3.fromRGB(48, 42, 24)
+			else Ui.Panel
 		btn.TextColor3 = if on or isRobux then Ui.Accent else Ui.Text
 		tabLines[name].Visible = on
 	end
@@ -202,7 +293,8 @@ local function refreshInfo()
 		return
 	end
 	local s = lastData.stats
-	local isVip = lastData.passes and (lastData.passes.vip_stash or lastData.passes.omega_case or lastData.passes.gamma_case)
+	local isVip = lastData.passes
+		and (lastData.passes.vip_stash or lastData.passes.omega_case or lastData.passes.gamma_case)
 	moneyText.Text = Hud.money(lastData.money or 0)
 	statsText.Text = string.format("%sExtr. %d · Bajas %d", if isVip then "★VIP · " else "", s.extracts, s.kills)
 	subInfo.Text = if lastData.saved then "ZONA DE GUERRA · GUARDADO ACTIVO" else "ZONA DE GUERRA · MODO LOCAL"

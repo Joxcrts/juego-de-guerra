@@ -20,13 +20,27 @@ local LEVEL = ({
 } :: { [string]: any })[Config.Blood]
 
 local SURFACE: { [string]: string } = {
-	Metal = "metal", CorrodedMetal = "metal", DiamondPlate = "metal", Foil = "metal",
-	Wood = "wood", WoodPlanks = "wood", Fabric = "dirt", Grass = "dirt", Ground = "dirt", Mud = "dirt",
-	Sand = "dirt", LeafyGrass = "dirt", Snow = "dirt", flesh = "flesh", armor = "metal",
+	Metal = "metal",
+	CorrodedMetal = "metal",
+	DiamondPlate = "metal",
+	Foil = "metal",
+	Wood = "wood",
+	WoodPlanks = "wood",
+	Fabric = "dirt",
+	Grass = "dirt",
+	Ground = "dirt",
+	Mud = "dirt",
+	Sand = "dirt",
+	LeafyGrass = "dirt",
+	Snow = "dirt",
+	flesh = "flesh",
+	armor = "metal",
 }
 local DUST: { [string]: Color3 } = {
-	metal = Color3.fromRGB(255, 200, 110), wood = Color3.fromRGB(140, 108, 74),
-	dirt = Color3.fromRGB(88, 74, 56), concrete = Color3.fromRGB(165, 162, 155),
+	metal = Color3.fromRGB(255, 200, 110),
+	wood = Color3.fromRGB(140, 108, 74),
+	dirt = Color3.fromRGB(88, 74, 56),
+	concrete = Color3.fromRGB(165, 162, 155),
 }
 
 local function makePoolPart(name: string, size: Vector3, shape: Enum.PartType, mat: Enum.Material): Part
@@ -50,7 +64,7 @@ local activeTotal = 0
 -- === POOL 1: Fogonazos (4 ranuras reutilizables) ===
 type FlashSlot = { part: Part, light: PointLight, die: number, active: boolean }
 local flashPool: { FlashSlot } = {}
-for i = 1, 4 do
+for _ = 1, 4 do
 	local p = makePoolPart("Flash", Vector3.new(0.22, 0.22, 0.34), Enum.PartType.Ball, Enum.Material.Neon)
 	p.Color = Color3.fromRGB(255, 206, 120)
 	p.Transparency = 0.2
@@ -83,13 +97,31 @@ end
 Effects.flash = flash
 
 -- === POOL 2: Trazadoras cortas y sutiles (empiezan lejos de la cámara, nunca dejan líneas largas) ===
-type TracerSlot = { part: Part, a: Vector3, b: Vector3, dir: Vector3, segLen: number, t0: number, dur: number, active: boolean }
+type TracerSlot = {
+	part: Part,
+	a: Vector3,
+	b: Vector3,
+	dir: Vector3,
+	segLen: number,
+	t0: number,
+	dur: number,
+	active: boolean,
+}
 local tracerPool: { TracerSlot } = {}
-for i = 1, 14 do
+for _ = 1, 14 do
 	local p = makePoolPart("Tracer", Vector3.new(0.02, 0.02, 3.5), Enum.PartType.Block, Enum.Material.Neon)
 	p.Color = Color3.fromRGB(255, 224, 165)
 	p.Transparency = 0.55
-	table.insert(tracerPool, { part = p, a = Vector3.zero, b = Vector3.zero, dir = Vector3.zAxis, segLen = 3.5, t0 = 0, dur = 0.05, active = false })
+	table.insert(tracerPool, {
+		part = p,
+		a = Vector3.zero,
+		b = Vector3.zero,
+		dir = Vector3.zAxis,
+		segLen = 3.5,
+		t0 = 0,
+		dur = 0.05,
+		active = false,
+	})
 end
 local tracerCursor = 1
 
@@ -130,11 +162,29 @@ local function tracer(a: Vector3, b: Vector3, isOwn: boolean)
 end
 
 -- === POOL 3: Nubes/chispas de impacto ===
-type PuffSlot = { part: Part, pos: Vector3, normal: Vector3, t0: number, dur: number, startSize: number, endSize: number, active: boolean }
+type PuffSlot = {
+	part: Part,
+	pos: Vector3,
+	normal: Vector3,
+	t0: number,
+	dur: number,
+	startSize: number,
+	endSize: number,
+	active: boolean,
+}
 local puffPool: { PuffSlot } = {}
-for i = 1, 16 do
+for _ = 1, 16 do
 	local p = makePoolPart("Puff", Vector3.one * 0.25, Enum.PartType.Ball, Enum.Material.SmoothPlastic)
-	table.insert(puffPool, { part = p, pos = Vector3.zero, normal = Vector3.yAxis, t0 = 0, dur = 0.2, startSize = 0.25, endSize = 1.2, active = false })
+	table.insert(puffPool, {
+		part = p,
+		pos = Vector3.zero,
+		normal = Vector3.yAxis,
+		t0 = 0,
+		dur = 0.2,
+		startSize = 0.25,
+		endSize = 1.2,
+		active = false,
+	})
 end
 local puffCursor = 1
 
@@ -160,7 +210,7 @@ end
 
 -- === POOL 4: Agujeros de bala y manchas de sangre ===
 local holePool: { Part } = {}
-for i = 1, 28 do
+for _ = 1, 28 do
 	local p = makePoolPart("Hole", Vector3.new(0.015, 0.15, 0.15), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic)
 	p.Color = Color3.fromRGB(18, 17, 16)
 	table.insert(holePool, p)
@@ -169,7 +219,7 @@ local holeCursor = 1
 
 local stainPool: { Part } = {}
 local maxStains = if LEVEL then LEVEL.max else 24
-for i = 1, maxStains do
+for _ = 1, maxStains do
 	local p = makePoolPart("Stain", Vector3.new(0.02, 0.5, 0.5), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic)
 	p.Color = RED
 	p.Reflectance = 0.05
@@ -192,7 +242,7 @@ end
 -- === POOL 5: Gotas y esquirlas (solo en MEDIO/ALTO) ===
 type DropSlot = { part: Part, pos: Vector3, vel: Vector3, blood: boolean, die: number, active: boolean }
 local dropPool: { DropSlot } = {}
-for i = 1, 20 do
+for _ = 1, 20 do
 	local p = makePoolPart("Drop", Vector3.one * 0.06, Enum.PartType.Block, Enum.Material.Slate)
 	table.insert(dropPool, { part = p, pos = Vector3.zero, vel = Vector3.zero, blood = false, die = 0, active = false })
 end
@@ -321,7 +371,8 @@ local function impact(pos: Vector3, normal: Vector3, kind: string)
 	local mode = Perf.mode()
 	local dustCol = DUST[kind] or DUST.concrete
 	if mode == "alto" then
-		local vel = normal * (6 + math.random() * 6) + Vector3.new(math.random() - 0.5, math.random(), math.random() - 0.5) * 8
+		local vel = normal * (6 + math.random() * 6)
+			+ Vector3.new(math.random() - 0.5, math.random(), math.random() - 0.5) * 8
 		throw(pos + normal * 0.05, vel, dustCol, 0.04 + math.random() * 0.05, false)
 	end
 	local hole = holePool[holeCursor]
@@ -368,7 +419,13 @@ function Effects.shot(shooter: Model?, from: Vector3, to: Vector3, normal: Vecto
 	local shotDelay = if d > 85 then math.min(0.42, d / 950) else 0
 	if shotDelay > 0 then
 		task.delay(shotDelay, function()
-			Sfx.at(if d > 165 then "shot_far" else ("shot_" .. (weapon or "kv7")), from, if d > 165 then 1.25 else 1.45, 780, pitch * (0.95 + math.random() * 0.1))
+			Sfx.at(
+				if d > 165 then "shot_far" else ("shot_" .. (weapon or "kv7")),
+				from,
+				if d > 165 then 1.25 else 1.45,
+				780,
+				pitch * (0.95 + math.random() * 0.1)
+			)
 		end)
 	else
 		Sfx.at("shot_" .. (weapon or "kv7"), from, 1.45, 780, pitch * (0.95 + math.random() * 0.1))
@@ -394,7 +451,13 @@ function Effects.shot(shooter: Model?, from: Vector3, to: Vector3, normal: Vecto
 		local distTo = (to - cam).Magnitude
 		if distTo < 150 then
 			local kind = SURFACE[material] or "concrete"
-			Sfx.at(if material == "armor" then "armor" else kind, to, if kind == "flesh" then 1.2 else 0.9, 160, 0.88 + math.random() * 0.24)
+			Sfx.at(
+				if material == "armor" then "armor" else kind,
+				to,
+				if kind == "flesh" then 1.2 else 0.9,
+				160,
+				0.88 + math.random() * 0.24
+			)
 			if (kind == "metal" or kind == "concrete") and math.random() < 0.18 then
 				Sfx.at("ricochet", to, 0.75, 120, 0.9 + math.random() * 0.25)
 			end
@@ -445,7 +508,10 @@ task.spawn(function()
 		local root = model:FindFirstChild("HumanoidRootPart")
 		if type(bleed) == "number" and bleed > 0 and root and root:IsA("BasePart") then
 			local now = os.clock()
-			if now > (nextDrop[model] or 0) and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 75 then
+			if
+				now > (nextDrop[model] or 0)
+				and (root.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 75
+			then
 				nextDrop[model] = now + LEVEL.trail / bleed * (0.7 + math.random() * 0.7)
 				local side = Vector3.new(math.random() - 0.5, -0.4, math.random() - 0.5)
 				throw(root.Position + side, root.AssemblyLinearVelocity * 0.25 + side * 2, RED, 0.06, true)

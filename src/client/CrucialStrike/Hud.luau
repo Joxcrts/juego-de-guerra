@@ -4,7 +4,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("CrucialStrike")
-local Body = require(Shared.Body)
 local Config = require(Shared.Config)
 local Items = require(Shared.Items)
 local Quests = require(Shared.Quests)
@@ -29,15 +28,29 @@ end
 -- Esquinas sutiles de visor táctico bodycam
 local bracketCol = Color3.fromRGB(220, 224, 214)
 local function cornerBracket(xScale, xOff, yScale, yOff, sx, sy)
-	Ui.new("Frame", { Position = UDim2.new(xScale, xOff, yScale, yOff), Size = UDim2.fromOffset(18, 2), BackgroundColor3 = bracketCol, BackgroundTransparency = 0.62 }, raid)
-	Ui.new("Frame", { Position = UDim2.new(xScale, xOff + (if sx < 0 then 16 else 0), yScale, yOff + (if sy < 0 then -16 else 0)), Size = UDim2.fromOffset(2, 18), BackgroundColor3 = bracketCol, BackgroundTransparency = 0.62 }, raid)
+	Ui.new("Frame", {
+		Position = UDim2.new(xScale, xOff, yScale, yOff),
+		Size = UDim2.fromOffset(18, 2),
+		BackgroundColor3 = bracketCol,
+		BackgroundTransparency = 0.62,
+	}, raid)
+	Ui.new("Frame", {
+		Position = UDim2.new(xScale, xOff + (if sx < 0 then 16 else 0), yScale, yOff + (if sy < 0 then -16 else 0)),
+		Size = UDim2.fromOffset(2, 18),
+		BackgroundColor3 = bracketCol,
+		BackgroundTransparency = 0.62,
+	}, raid)
 end
 cornerBracket(0, 14, 0, 14, 1, 1)
 cornerBracket(1, -32, 0, 14, -1, 1)
 cornerBracket(0, 14, 1, -16, 1, -1)
 cornerBracket(1, -32, 1, -16, -1, -1)
 
-local pain = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 12, 10), BackgroundTransparency = 1 }, raid)
+local pain = Ui.new(
+	"Frame",
+	{ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 12, 10), BackgroundTransparency = 1 },
+	raid
+)
 
 ---------------------------------------------------------------- BRÚJULA TÁCTICA SUPERIOR
 local compassBox = Ui.new("Frame", {
@@ -61,14 +74,19 @@ local compassDeg = Ui.label({
 	TextColor3 = Ui.Accent,
 }, compassBox)
 local compassStrip = Ui.label({
-	Position = UDim2.new(0, 0, 0, 17),
+	Position = UDim2.fromOffset(0, 17),
 	Size = UDim2.new(1, 0, 0, 18),
 	TextXAlignment = Enum.TextXAlignment.Center,
 	TextSize = 12,
 	TextColor3 = Ui.Text,
 	TextTransparency = 0.15,
 }, compassBox)
-Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(2, 6), BackgroundColor3 = Ui.Accent }, compassBox)
+Ui.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.fromScale(0.5, 1),
+	Size = UDim2.fromOffset(2, 6),
+	BackgroundColor3 = Ui.Accent,
+}, compassBox)
 
 ---------------------------------------------------------------- CABECERA BODYCAM (DERECHA) Y RELOJ (IZQUIERDA)
 local topCard = Ui.new("Frame", {
@@ -80,27 +98,82 @@ local topCard = Ui.new("Frame", {
 }, raid)
 Ui.corner(topCard, 5)
 Ui.stroke(topCard, Ui.Line, 1, 0.45)
-local rec = Ui.new("Frame", { Position = UDim2.fromOffset(12, 11), Size = UDim2.fromOffset(10, 10), BackgroundColor3 = Color3.fromRGB(235, 44, 36) }, topCard)
+local rec = Ui.new("Frame", {
+	Position = UDim2.fromOffset(12, 11),
+	Size = UDim2.fromOffset(10, 10),
+	BackgroundColor3 = Color3.fromRGB(235, 44, 36),
+}, topCard)
 Ui.corner(rec, 10)
-local top = Ui.label({ Position = UDim2.fromOffset(28, 6), Size = UDim2.new(1, -36, 0, 38), TextXAlignment = Enum.TextXAlignment.Right, TextYAlignment = Enum.TextYAlignment.Top, TextSize = 13, TextStrokeTransparency = 0.7 }, topCard)
+local top = Ui.label({
+	Position = UDim2.fromOffset(28, 6),
+	Size = UDim2.new(1, -36, 0, 38),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextSize = 13,
+	TextStrokeTransparency = 0.7,
+}, topCard)
 
-local clockCard = Ui.new("Frame", { Position = UDim2.fromOffset(24, 20), Size = UDim2.fromOffset(210, 44), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.38 }, raid)
+local clockCard = Ui.new("Frame", {
+	Position = UDim2.fromOffset(24, 20),
+	Size = UDim2.fromOffset(210, 44),
+	BackgroundColor3 = Ui.Bg,
+	BackgroundTransparency = 0.38,
+}, raid)
 Ui.corner(clockCard, 5)
 Ui.stroke(clockCard, Ui.Line, 1, 0.45)
-local mapTag = Ui.label({ Text = "POLÍGONO NORTE", Position = UDim2.fromOffset(12, 4), Size = UDim2.new(1, -24, 0, 14), TextSize = 10, Font = Enum.Font.GothamBold, TextColor3 = Ui.Dim }, clockCard)
-local clock = Ui.label({ Position = UDim2.fromOffset(12, 18), Size = UDim2.new(1, -24, 0, 22), TextSize = 17, Font = Enum.Font.GothamBlack }, clockCard)
+local mapTag = Ui.label({
+	Text = "POLÍGONO NORTE",
+	Position = UDim2.fromOffset(12, 4),
+	Size = UDim2.new(1, -24, 0, 14),
+	TextSize = 10,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Dim,
+}, clockCard)
+local clock = Ui.label({
+	Position = UDim2.fromOffset(12, 18),
+	Size = UDim2.new(1, -24, 0, 22),
+	TextSize = 17,
+	Font = Enum.Font.GothamBlack,
+}, clockCard)
 
 -- Tarjeta de extracciones [O] (izquierda)
-local exitCard = Ui.new("Frame", { Position = UDim2.fromOffset(24, 72), Size = UDim2.fromOffset(265, 134), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.3, Visible = false }, raid)
+local exitCard = Ui.new("Frame", {
+	Position = UDim2.fromOffset(24, 72),
+	Size = UDim2.fromOffset(265, 134),
+	BackgroundColor3 = Ui.Bg,
+	BackgroundTransparency = 0.3,
+	Visible = false,
+}, raid)
 Ui.corner(exitCard, 5)
 Ui.stroke(exitCard, Ui.Green, 1, 0.35)
-local exits = Ui.label({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -20, 1, -14), TextYAlignment = Enum.TextYAlignment.Top, TextSize = 13, TextColor3 = Ui.Green }, exitCard)
+local exits = Ui.label({
+	Position = UDim2.fromOffset(12, 8),
+	Size = UDim2.new(1, -20, 1, -14),
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextSize = 13,
+	TextColor3 = Ui.Green,
+}, exitCard)
 
 -- Tarjeta de misiones activas [J] (derecha)
-local questCard = Ui.new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 78), Size = UDim2.fromOffset(300, 142), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.3, Visible = false }, raid)
+local questCard = Ui.new("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -24, 0, 78),
+	Size = UDim2.fromOffset(300, 142),
+	BackgroundColor3 = Ui.Bg,
+	BackgroundTransparency = 0.3,
+	Visible = false,
+}, raid)
 Ui.corner(questCard, 5)
 Ui.stroke(questCard, Ui.Accent, 1, 0.35)
-local questLog = Ui.label({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -22, 1, -14), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextSize = 12, TextColor3 = Ui.Accent, TextWrapped = true }, questCard)
+local questLog = Ui.label({
+	Position = UDim2.fromOffset(12, 8),
+	Size = UDim2.new(1, -22, 1, -14),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextSize = 12,
+	TextColor3 = Ui.Accent,
+	TextWrapped = true,
+}, questCard)
 
 ---------------------------------------------------------------- MINI SILUETA DE SALUD + VITALS (INFERIOR IZQUIERDA)
 local healthCard = Ui.new("Frame", {
@@ -113,7 +186,11 @@ local healthCard = Ui.new("Frame", {
 Ui.corner(healthCard, 6)
 Ui.stroke(healthCard, Ui.Line, 1, 0.35)
 
-local silBox = Ui.new("Frame", { Position = UDim2.fromOffset(10, 9), Size = UDim2.fromOffset(58, 96), BackgroundTransparency = 1 }, healthCard)
+local silBox = Ui.new(
+	"Frame",
+	{ Position = UDim2.fromOffset(10, 9), Size = UDim2.fromOffset(58, 96), BackgroundTransparency = 1 },
+	healthCard
+)
 local miniParts: { [string]: { frame: Frame, stroke: UIStroke } } = {}
 local MINI_LAYOUT: { [string]: { number } } = {
 	Head = { 21, 2, 16, 16, 8 },
@@ -125,7 +202,11 @@ local MINI_LAYOUT: { [string]: { number } } = {
 	LeftLeg = { 31, 60, 11, 34, 4 },
 }
 for name, p in pairs(MINI_LAYOUT) do
-	local f = Ui.new("Frame", { Position = UDim2.fromOffset(p[1], p[2]), Size = UDim2.fromOffset(p[3], p[4]), BackgroundColor3 = Ui.Green }, silBox)
+	local f = Ui.new(
+		"Frame",
+		{ Position = UDim2.fromOffset(p[1], p[2]), Size = UDim2.fromOffset(p[3], p[4]), BackgroundColor3 = Ui.Green },
+		silBox
+	)
 	Ui.corner(f, p[5])
 	local st = Instance.new("UIStroke")
 	st.Color = Ui.Bg
@@ -134,13 +215,38 @@ for name, p in pairs(MINI_LAYOUT) do
 	miniParts[name] = { frame = f, stroke = st }
 end
 
-local hpLabel = Ui.label({ Text = "SALUD 100%", Position = UDim2.fromOffset(78, 8), Size = UDim2.fromOffset(188, 16), TextSize = 12, Font = Enum.Font.GothamBold, TextColor3 = Ui.Text }, healthCard)
-local status = Ui.label({ Position = UDim2.fromOffset(78, 25), Size = UDim2.fromOffset(190, 42), TextYAlignment = Enum.TextYAlignment.Top, TextSize = 11, RichText = true, TextWrapped = true }, healthCard)
+local hpLabel = Ui.label({
+	Text = "SALUD 100%",
+	Position = UDim2.fromOffset(78, 8),
+	Size = UDim2.fromOffset(188, 16),
+	TextSize = 12,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Text,
+}, healthCard)
+local status = Ui.label({
+	Position = UDim2.fromOffset(78, 25),
+	Size = UDim2.fromOffset(190, 42),
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextSize = 11,
+	RichText = true,
+	TextWrapped = true,
+}, healthCard)
 
 -- Barras de Energía, Hidratación y Resistencia
 local function miniBar(y: number, tag: string, col: Color3): Frame
-	Ui.label({ Text = tag, Position = UDim2.fromOffset(78, y - 2), Size = UDim2.fromOffset(34, 12), TextSize = 9, Font = Enum.Font.GothamBold, TextColor3 = Ui.Dim }, healthCard)
-	local back = Ui.new("Frame", { Position = UDim2.fromOffset(112, y), Size = UDim2.fromOffset(152, 6), BackgroundColor3 = Color3.fromRGB(16, 18, 18) }, healthCard)
+	Ui.label({
+		Text = tag,
+		Position = UDim2.fromOffset(78, y - 2),
+		Size = UDim2.fromOffset(34, 12),
+		TextSize = 9,
+		Font = Enum.Font.GothamBold,
+		TextColor3 = Ui.Dim,
+	}, healthCard)
+	local back = Ui.new("Frame", {
+		Position = UDim2.fromOffset(112, y),
+		Size = UDim2.fromOffset(152, 6),
+		BackgroundColor3 = Color3.fromRGB(16, 18, 18),
+	}, healthCard)
 	Ui.corner(back, 3)
 	local fill = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = col }, back)
 	Ui.corner(fill, 3)
@@ -160,9 +266,24 @@ local weaponCard = Ui.new("Frame", {
 }, raid)
 Ui.corner(weaponCard, 6)
 Ui.stroke(weaponCard, Ui.Line, 1, 0.4)
-local weaponName = Ui.label({ Text = "SIN ARMA", Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -24, 0, 20), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 15, Font = Enum.Font.GothamBold, TextColor3 = Ui.Text }, weaponCard)
-local ammo = Ui.label({ Position = UDim2.fromOffset(12, 26), Size = UDim2.new(1, -24, 0, 18), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 12, TextColor3 = Ui.Accent, TextTransparency = 0.15 }, weaponCard)
-local keysHint = Ui.label({
+local weaponName = Ui.label({
+	Text = "SIN ARMA",
+	Position = UDim2.fromOffset(12, 6),
+	Size = UDim2.new(1, -24, 0, 20),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextSize = 15,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Text,
+}, weaponCard)
+local ammo = Ui.label({
+	Position = UDim2.fromOffset(12, 26),
+	Size = UDim2.new(1, -24, 0, 18),
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextSize = 12,
+	TextColor3 = Ui.Accent,
+	TextTransparency = 0.15,
+}, weaponCard)
+Ui.label({
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.new(1, -24, 1, -84),
 	Size = UDim2.fromOffset(440, 18),
@@ -184,8 +305,19 @@ local progCard = Ui.new("Frame", {
 }, raid)
 Ui.corner(progCard, 6)
 Ui.stroke(progCard, Ui.Accent, 1, 0.3)
-local center = Ui.label({ Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -24, 0, 22), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 14, Font = Enum.Font.GothamBold, TextColor3 = Ui.Text }, progCard)
-local barBack = Ui.new("Frame", { Position = UDim2.fromOffset(16, 33), Size = UDim2.new(1, -32, 0, 6), BackgroundColor3 = Color3.fromRGB(16, 18, 18) }, progCard)
+local center = Ui.label({
+	Position = UDim2.fromOffset(12, 6),
+	Size = UDim2.new(1, -24, 0, 22),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 14,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Text,
+}, progCard)
+local barBack = Ui.new("Frame", {
+	Position = UDim2.fromOffset(16, 33),
+	Size = UDim2.new(1, -32, 0, 6),
+	BackgroundColor3 = Color3.fromRGB(16, 18, 18),
+}, progCard)
 Ui.corner(barBack, 3)
 local bar = Ui.new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Ui.Accent }, barBack)
 Ui.corner(bar, 3)
@@ -206,15 +338,51 @@ toastStroke.Color = Ui.Accent
 toastStroke.Thickness = 1
 toastStroke.Transparency = 1
 toastStroke.Parent = toastFrame
-local toast = Ui.label({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 14, Font = Enum.Font.GothamBold, TextColor3 = Ui.Text, TextTransparency = 1, ZIndex = 21 }, toastFrame)
+local toast = Ui.label({
+	Size = UDim2.fromScale(1, 1),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 14,
+	Font = Enum.Font.GothamBold,
+	TextColor3 = Ui.Text,
+	TextTransparency = 1,
+	ZIndex = 21,
+}, toastFrame)
 
 -- Pantalla de resultado de incursión
-local result = Ui.new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.25, Visible = false, ZIndex = 10 }, gui)
-local resBox = Ui.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(620, 170), BackgroundColor3 = Ui.Bg, BackgroundTransparency = 0.08, ZIndex = 11 }, result)
+local result = Ui.new("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.25,
+	Visible = false,
+	ZIndex = 10,
+}, gui)
+local resBox = Ui.new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.48),
+	Size = UDim2.fromOffset(620, 170),
+	BackgroundColor3 = Ui.Bg,
+	BackgroundTransparency = 0.08,
+	ZIndex = 11,
+}, result)
 Ui.corner(resBox, 8)
 Ui.stroke(resBox, Ui.Accent, 1.5, 0.3)
-local resultTitle = Ui.label({ Position = UDim2.fromOffset(20, 26), Size = UDim2.new(1, -40, 0, 52), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 36, Font = Enum.Font.GothamBlack, ZIndex = 12 }, resBox)
-local resultText = Ui.label({ Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -40, 0, 44), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 17, TextColor3 = Ui.Dim, TextWrapped = true, ZIndex = 12 }, resBox)
+local resultTitle = Ui.label({
+	Position = UDim2.fromOffset(20, 26),
+	Size = UDim2.new(1, -40, 0, 52),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 36,
+	Font = Enum.Font.GothamBlack,
+	ZIndex = 12,
+}, resBox)
+local resultText = Ui.label({
+	Position = UDim2.fromOffset(20, 92),
+	Size = UDim2.new(1, -40, 0, 44),
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 17,
+	TextColor3 = Ui.Dim,
+	TextWrapped = true,
+	ZIndex = 12,
+}, resBox)
 
 local ends, exitUntil, questUntil, task1, task1End, task1Time = 0, 0, 0, nil :: string?, 0, 1
 local extracts: { any } = {}
@@ -317,7 +485,16 @@ function Hud.ammo()
 	weaponName.Text = string.upper(def.name)
 	local n = Bodycam.mag
 	local r = n / magDef.mag.cap
-	ammo.Text = "Cargador: " .. (if n <= 0 then "VACÍO" elseif r > 0.95 then "lleno" elseif r > 0.65 then "casi lleno" elseif r > 0.4 then "a la mitad" elseif r > 0.15 then "menos de la mitad" else "casi vacío")
+	ammo.Text = "Cargador: "
+		.. (
+			if n <= 0
+				then "VACÍO"
+				elseif r > 0.95 then "lleno"
+				elseif r > 0.65 then "casi lleno"
+				elseif r > 0.4 then "a la mitad"
+				elseif r > 0.15 then "menos de la mitad"
+				else "casi vacío"
+		)
 	ammo.TextColor3 = if n <= 0 then Ui.Red elseif r < 0.3 then Ui.Warn else Ui.Accent
 end
 
@@ -340,7 +517,8 @@ function Hud.health(h: any)
 		local mp = miniParts[name]
 		if mp then
 			local ratio = if p.max > 0 then p.hp / p.max else 0
-			mp.frame.BackgroundColor3 = if p.hp <= 0 then Color3.fromRGB(40, 40, 42)
+			mp.frame.BackgroundColor3 = if p.hp <= 0
+				then Color3.fromRGB(40, 40, 42)
 				elseif ratio > 0.72 then Ui.Green
 				elseif ratio > 0.38 then Ui.Warn
 				else Ui.Red
@@ -350,13 +528,27 @@ function Hud.health(h: any)
 	hpLabel.Text = string.format("SALUD %d%%", math.floor(math.clamp(totalHp / math.max(1, totalMax), 0, 1) * 100))
 	energyBar.Size = UDim2.fromScale(math.clamp((h.energy or 100) / 100, 0, 1), 1)
 	waterBar.Size = UDim2.fromScale(math.clamp((h.water or 100) / 100, 0, 1), 1)
-	if heavy then table.insert(lines, '<font color="#e0402f">HEMORRAGIA GRAVE</font>') end
-	if light then table.insert(lines, '<font color="#d08050">Hemorragia leve</font>') end
-	if broken then table.insert(lines, '<font color="#e6b060">Fractura</font>') end
-	if gone then table.insert(lines, '<font color="#b0b0b0">Extremidad inutilizada</font>') end
-	if h.painless > 0 then table.insert(lines, '<font color="#90c090">Analgésico activo</font>') end
-	if h.energy <= 15 then table.insert(lines, if h.energy <= 0 then '<font color="#e0402f">SIN ENERGÍA</font>' else "Hambre") end
-	if h.water <= 15 then table.insert(lines, if h.water <= 0 then '<font color="#e0402f">DESHIDRATADO</font>' else "Sed") end
+	if heavy then
+		table.insert(lines, '<font color="#e0402f">HEMORRAGIA GRAVE</font>')
+	end
+	if light then
+		table.insert(lines, '<font color="#d08050">Hemorragia leve</font>')
+	end
+	if broken then
+		table.insert(lines, '<font color="#e6b060">Fractura</font>')
+	end
+	if gone then
+		table.insert(lines, '<font color="#b0b0b0">Extremidad inutilizada</font>')
+	end
+	if h.painless > 0 then
+		table.insert(lines, '<font color="#90c090">Analgésico activo</font>')
+	end
+	if h.energy <= 15 then
+		table.insert(lines, if h.energy <= 0 then '<font color="#e0402f">SIN ENERGÍA</font>' else "Hambre")
+	end
+	if h.water <= 15 then
+		table.insert(lines, if h.water <= 0 then '<font color="#e0402f">DESHIDRATADO</font>' else "Sed")
+	end
 	status.Text = if #lines > 0 then table.concat(lines, " · ") else '<font color="#7aa87a">Estado estable</font>'
 end
 
@@ -364,10 +556,14 @@ function Hud.result(d: any)
 	Hud.progress(nil)
 	result.Visible = true
 	local good = d.result == "extract"
-	resultTitle.Text = if good then "EXTRACCIÓN COMPLETADA" elseif d.result == "lost" then "DESAPARECIDO EN COMBATE" else "HAS MUERTO"
+	resultTitle.Text = if good
+		then "EXTRACCIÓN COMPLETADA"
+		elseif d.result == "lost" then "DESAPARECIDO EN COMBATE"
+		else "HAS MUERTO"
 	resultTitle.TextColor3 = if good then Ui.Green else Ui.Red
 	local time = string.format("%d:%02d", d.time // 60, math.floor(d.time % 60))
-	resultText.Text = if good then `Botín asegurado: {Hud.money(d.value)}   ·   Tiempo en zona: {time}`
+	resultText.Text = if good
+		then `Botín asegurado: {Hud.money(d.value)}   ·   Tiempo en zona: {time}`
 		elseif d.result == "lost" then "Se acabó el tiempo de incursión. Pierdes todo excepto el contenedor seguro."
 		else `Causa: {d.detail or "las heridas"}   ·   Equipo perdido: {Hud.money(d.value)}`
 end
@@ -414,7 +610,16 @@ RunService.Heartbeat:Connect(function()
 
 	-- Reloj y bodycam
 	local date = os.date("*t") :: any
-	top.Text = string.format("REC  CS-BODYCAM X%d\n%04d-%02d-%02d  %02d:%02d:%02d", serial, date.year, date.month, date.day, date.hour, date.min, date.sec)
+	top.Text = string.format(
+		"REC  CS-BODYCAM X%d\n%04d-%02d-%02d  %02d:%02d:%02d",
+		serial,
+		date.year,
+		date.month,
+		date.day,
+		date.hour,
+		date.min,
+		date.sec
+	)
 	rec.BackgroundTransparency = if now % 1.4 < 0.8 then 0 else 1
 	local left = math.max(0, ends - now)
 	clock.Text = string.format("%02d:%02d", left // 60, math.floor(left % 60))
@@ -428,7 +633,10 @@ RunService.Heartbeat:Connect(function()
 	if showEx and root then
 		local lines = { "EXTRACCIONES [O]" }
 		for _, e in ipairs(extracts) do
-			table.insert(lines, string.format("▸ %s  (%d m)", e.name, ((root :: BasePart).Position - e.position).Magnitude * 0.28))
+			table.insert(
+				lines,
+				string.format("▸ %s  (%d m)", e.name, ((root :: BasePart).Position - e.position).Magnitude * 0.28)
+			)
 		end
 		exits.Text = table.concat(lines, "\n")
 	end

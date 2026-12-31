@@ -1,0 +1,20 @@
+# Configuración de Selene (Linter para Roblox / Luau)
+# Documentación: https://kampfkarren.github.io/selene/
+
+# Biblioteca estándar oficial de Roblox (DataModel, task, Vector3, CFrame, etc.)
+std = "roblox"
+
+# Carpetas temporales, builds y paquetes externos excluidos del análisis
+exclude = [
+	"Packages/**",
+	"DevPackages/**",
+	"ServerPackages/**",
+	"build/**",
+	"dist/**",
+	"sourcemap.json",
+]
+
+# Puedes ajustar reglas puntuales aquí si alguna genera ruido en el proyecto:
+# [lints]
+# shadow = "allow"
+# unused_variable = "warn"

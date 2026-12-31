@@ -29,19 +29,35 @@ gunComp.Parent = gunGroup
 
 -- Duraciones máximas de seguridad (sin cortar colas de eco ni recargas; se libera antes con s.Ended)
 local SHORT_LIFE: { [string]: number } = {
-	shot = 5.2, shot_far = 5.8, concrete = 1.1, metal = 1.1, wood = 1.1,
-	dirt = 1.1, flesh = 1.0, armor = 1.1, whiz = 0.8, ricochet = 1.0,
-	step = 0.7, drip = 0.7, empty = 0.6, beep = 0.8, reload = 6.4,
-	grunt = 1.4, bodyfall = 1.5, shell = 2.0, shell_conc = 2.0, pump_sg12 = 1.2,
+	shot = 5.2,
+	shot_far = 5.8,
+	concrete = 1.1,
+	metal = 1.1,
+	wood = 1.1,
+	dirt = 1.1,
+	flesh = 1.0,
+	armor = 1.1,
+	whiz = 0.8,
+	ricochet = 1.0,
+	step = 0.7,
+	drip = 0.7,
+	empty = 0.6,
+	beep = 0.8,
+	reload = 6.4,
+	grunt = 1.4,
+	bodyfall = 1.5,
+	shell = 2.0,
+	shell_conc = 2.0,
+	pump_sg12 = 1.2,
 }
 
 -- Perfil acústico (EQ y saturación sutil) por arma para pegada táctico/bodycam
 local GUN_EQ: { [string]: { low: number, mid: number, high: number, dist: number, vol: number } } = {
-	kv7  = { low = 4.5, mid = 2.0, high = 3.5, dist = 0.10, vol = 1.15 },
-	sp9  = { low = 1.5, mid = 3.0, high = 4.5, dist = 0.05, vol = 0.95 },
-	pm9  = { low = 2.0, mid = 2.5, high = 4.0, dist = 0.06, vol = 0.92 },
+	kv7 = { low = 4.5, mid = 2.0, high = 3.5, dist = 0.10, vol = 1.15 },
+	sp9 = { low = 1.5, mid = 3.0, high = 4.5, dist = 0.05, vol = 0.95 },
+	pm9 = { low = 2.0, mid = 2.5, high = 4.0, dist = 0.06, vol = 0.92 },
 	sg12 = { low = 7.5, mid = 2.5, high = 3.0, dist = 0.18, vol = 1.35 },
-	svd  = { low = 6.5, mid = 3.0, high = 5.5, dist = 0.14, vol = 1.32 },
+	svd = { low = 6.5, mid = 3.0, high = 5.5, dist = 0.14, vol = 1.32 },
 }
 
 local function applyGunTone(s: Sound, weaponId: string, indoor: boolean)
@@ -122,7 +138,12 @@ local function build(name: string, volume: number, speed: number?): ({ Layer }, 
 		s.PlaybackSpeed = k
 		s.Volume = volume
 		local maxSec = SHORT_LIFE[name]
-			or (if string.sub(name, 1, 5) == "shot_" then 5.2 elseif string.sub(name, 1, 7) == "reload_" then 6.4 else 4.5)
+			or (
+				if string.sub(name, 1, 5) == "shot_"
+					then 5.2
+					elseif string.sub(name, 1, 7) == "reload_" then 6.4
+					else 4.5
+			)
 		return { { sound = s, delay = 0 } }, maxSec / k
 	end
 	local layers = {}
@@ -227,7 +248,11 @@ function Sfx.weaponShot(weaponId: string, indoor: boolean, volume: number?, spee
 
 	-- Capa 2: acústica de entorno
 	if indoor then
-		local inLayers, inLen = build("shot_kv7_in", baseVol * (if weaponId == "sg12" or weaponId == "svd" then 0.56 else 0.42), pitch * 0.98)
+		local inLayers, inLen = build(
+			"shot_kv7_in",
+			baseVol * (if weaponId == "sg12" or weaponId == "svd" then 0.56 else 0.42),
+			pitch * 0.98
+		)
 		for _, l in ipairs(inLayers) do
 			l.sound.SoundGroup = gunGroup
 			local rev = Instance.new("ReverbSoundEffect")
@@ -238,7 +263,11 @@ function Sfx.weaponShot(weaponId: string, indoor: boolean, volume: number?, spee
 			playAndClean(l, SoundService, math.max(inLen, 3.0), false, nil)
 		end
 	else
-		local tailLayers, tailLen = build("shot_far", baseVol * (if weaponId == "svd" then 0.50 elseif weaponId == "sg12" then 0.46 else 0.34), pitch * (0.9 + math.random() * 0.14))
+		local tailLayers, tailLen = build(
+			"shot_far",
+			baseVol * (if weaponId == "svd" then 0.50 elseif weaponId == "sg12" then 0.46 else 0.34),
+			pitch * (0.9 + math.random() * 0.14)
+		)
 		for _, l in ipairs(tailLayers) do
 			l.sound.SoundGroup = gunGroup
 			l.delay = 0.085
@@ -384,7 +413,9 @@ end
 function Sfx.muffle(on: boolean)
 	local time = if on then 1.6 else 0.2
 	TweenService:Create(group, TweenInfo.new(time), { Volume = if on then 0.35 else 1 }):Play()
-	TweenService:Create(muffler, TweenInfo.new(time), { HighGain = if on then -50 else 0, MidGain = if on then -14 else 0 }):Play()
+	TweenService
+		:Create(muffler, TweenInfo.new(time), { HighGain = if on then -50 else 0, MidGain = if on then -14 else 0 })
+		:Play()
 end
 
 return Sfx

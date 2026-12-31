@@ -19,7 +19,13 @@ local MobileUi = require(Client.MobileUi)
 require(Client.Walk)
 
 local Action = Remotes.Action
-for _, g in ipairs({ Enum.CoreGuiType.Backpack, Enum.CoreGuiType.Health, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Chat }) do
+for _, g in ipairs({
+	Enum.CoreGuiType.Backpack,
+	Enum.CoreGuiType.Health,
+	Enum.CoreGuiType.PlayerList,
+	Enum.CoreGuiType.EmotesMenu,
+	Enum.CoreGuiType.Chat,
+}) do
 	StarterGui:SetCoreGuiEnabled(g, false)
 end
 task.spawn(function()
@@ -32,7 +38,6 @@ task.spawn(function()
 		task.wait(0.5)
 	end
 end)
-
 
 local function setOpen(on: boolean)
 	Inventory.show(on)

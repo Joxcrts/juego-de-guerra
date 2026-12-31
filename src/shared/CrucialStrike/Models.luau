@@ -98,7 +98,8 @@ local function rounds(tip: Color3, k: number): { any }
 	end
 	return out
 end
-M.a762_ps, M.a762_hp, M.a762_bp = rounds(rgb(170, 96, 60), 1.15), rounds(rgb(190, 186, 170), 1.15), rounds(rgb(26, 26, 28), 1.15)
+M.a762_ps, M.a762_hp, M.a762_bp =
+	rounds(rgb(170, 96, 60), 1.15), rounds(rgb(190, 186, 170), 1.15), rounds(rgb(26, 26, 28), 1.15)
 M.a9_fmj, M.a9_ap = rounds(rgb(176, 100, 62), 0.7), rounds(rgb(26, 26, 28), 0.7)
 M.mag_sg12 = {
 	{ "c", V(0.11, 0.34, 0.11), C(-0.07, 0, 0), RED, PLASTIC },
@@ -192,7 +193,10 @@ M.mascara_gas = {
 	{ "b", V(0.98, 0.07, 0.6), C(0, 0.14, 0.24), BLACK, FABRIC, HEAD },
 }
 local function pouch(x: number, y: number, z: number, w: number, h: number, color: Color3, bone: string?): { any }
-	return { { "b", V(w, h, 0.17), C(x, y, z), color, FABRIC, bone or TORSO }, { "b", V(w + 0.02, h * 0.3, 0.19), C(x, y + h * 0.36, z), color, FABRIC, bone or TORSO } }
+	return {
+		{ "b", V(w, h, 0.17), C(x, y, z), color, FABRIC, bone or TORSO },
+		{ "b", V(w + 0.02, h * 0.3, 0.19), C(x, y + h * 0.36, z), color, FABRIC, bone or TORSO },
+	}
 end
 local function join(...: { any }): { any }
 	local out = {}
@@ -214,9 +218,15 @@ local function vest(c: Color3, thick: number, plates: boolean): { any }
 	}
 	if plates then
 		for i = 0, 2 do
-			table.insert(list, { "b", V(1.1, 0.05, 0.03), C(0, 0.28 - i * 0.14, -0.55 - thick / 2), BLACK, FABRIC, TORSO })
+			table.insert(
+				list,
+				{ "b", V(1.1, 0.05, 0.03), C(0, 0.28 - i * 0.14, -0.55 - thick / 2), BLACK, FABRIC, TORSO }
+			)
 		end
-		table.insert(list, { "b", V(0.34, 0.12, 0.03), C(0.38, 0.42, -0.56 - thick / 2), rgb(120, 122, 112), FABRIC, TORSO })
+		table.insert(
+			list,
+			{ "b", V(0.34, 0.12, 0.03), C(0.38, 0.42, -0.56 - thick / 2), rgb(120, 122, 112), FABRIC, TORSO }
+		)
 	end
 	return list
 end
@@ -289,24 +299,116 @@ M.funda_omega = {
 local function cross(z: number, s: number, c: Color3): { any }
 	return { { "b", V(s, s / 3, 0.02), C(0, 0, z), c, PLASTIC }, { "b", V(s / 3, s, 0.02), C(0, 0, z), c, PLASTIC } }
 end
-M.venda = { { "z", V(0.5, 0.5, 0.3), C(0, 0, 0), WHITE, FABRIC }, { "z", V(0.18, 0.18, 0.32), C(0, 0, 0), rgb(150, 146, 134), FABRIC }, { "b", V(0.3, 0.04, 0.3), C(0.22, -0.24, 0), WHITE, FABRIC } }
-M.torniquete = { { "x", V(0.12, 0.56, 0.56), C(0, 0, 0), BLACK, FABRIC }, { "x", V(0.13, 0.42, 0.42), C(0, 0, 0), rgb(60, 60, 60), FABRIC }, { "z", V(0.07, 0.07, 0.5), C(0, 0.3, 0), rgb(190, 60, 30), PLASTIC }, { "b", V(0.16, 0.08, 0.16), C(0, 0.25, 0), DARK, PLASTIC } }
-M.ferula = { { "b", V(0.2, 0.9, 0.05), C(-0.07, 0, 0) * A(0, 0, rad(8)), rgb(196, 108, 46), PLASTIC }, { "b", V(0.2, 0.9, 0.05), C(0.09, 0, 0.06) * A(0, 0, rad(-8)), rgb(80, 100, 120), PLASTIC }, { "b", V(0.34, 0.07, 0.14), C(0, 0.2, 0.03), WHITE, FABRIC }, { "b", V(0.34, 0.07, 0.14), C(0, -0.2, 0.03), WHITE, FABRIC } }
-M.botiquin = join({ { "b", V(0.66, 0.56, 0.24), C(0, 0, 0), rgb(196, 122, 42), PLASTIC }, { "b", V(0.68, 0.03, 0.26), C(0, 0.1, 0), rgb(120, 72, 24), PLASTIC } }, cross(-0.13, 0.26, WHITE))
-M.botiquin_grande = join({ { "b", V(1.1, 0.72, 0.36), C(0, 0, 0), rgb(76, 82, 58), FABRIC }, { "b", V(1.12, 0.04, 0.38), C(0, 0.16, 0), BLACK, FABRIC }, { "b", V(0.34, 0.06, 0.1), C(0, 0.4, 0), BLACK, FABRIC } }, { { "b", V(0.38, 0.38, 0.02), C(0, -0.06, -0.185), WHITE, PLASTIC } }, { { "b", V(0.28, 0.09, 0.03), C(0, -0.06, -0.19), RED, PLASTIC }, { "b", V(0.09, 0.28, 0.03), C(0, -0.06, -0.19), RED, PLASTIC } })
-M.cirugia = { { "b", V(1.1, 0.6, 0.14), C(0, 0, 0), rgb(58, 88, 92), FABRIC }, { "b", V(0.05, 0.46, 0.05), C(-0.34, 0, -0.09), GREY, METAL }, { "b", V(0.05, 0.46, 0.05), C(-0.17, 0, -0.09) * A(0, 0, rad(7)), rgb(190, 194, 196), METAL }, { "b", V(0.04, 0.42, 0.05), C(0, 0, -0.09), rgb(190, 194, 196), METAL }, { "b", V(0.04, 0.42, 0.05), C(0.12, 0, -0.09) * A(0, 0, rad(-12)), rgb(190, 194, 196), METAL }, { "b", V(0.2, 0.3, 0.05), C(0.36, 0, -0.09), WHITE, PLASTIC } }
-M.analgesico = { { "c", V(0.34, 0.5, 0.34), C(0, -0.05, 0), rgb(206, 122, 40), PLASTIC }, { "c", V(0.36, 0.26, 0.36), C(0, -0.06, 0), WHITE, PLASTIC }, { "c", V(0.38, 0.12, 0.38), C(0, 0.25, 0), WHITE, PLASTIC } }
-M.agua = { { "c", V(0.3, 0.62, 0.3), C(0, -0.06, 0), rgb(110, 168, 200), GLASS }, { "c", V(0.31, 0.2, 0.31), C(0, -0.04, 0), rgb(40, 84, 150), PLASTIC }, { "c", V(0.14, 0.12, 0.14), C(0, 0.3, 0), rgb(40, 84, 150), PLASTIC } }
-M.conserva = { { "c", V(0.46, 0.34, 0.46), C(0, 0, 0), rgb(150, 40, 32), METAL }, { "c", V(0.48, 0.04, 0.48), C(0, 0.18, 0), rgb(180, 182, 182), METAL }, { "c", V(0.48, 0.04, 0.48), C(0, -0.18, 0), rgb(180, 182, 182), METAL }, { "c", V(0.47, 0.12, 0.47), C(0, 0, 0), rgb(224, 206, 150), PLASTIC } }
-M.galletas = { { "b", V(0.56, 0.4, 0.16), C(0, 0, 0), rgb(116, 104, 74), "Cardboard" }, { "b", V(0.4, 0.14, 0.17), C(0, 0.04, 0), BLACK, PLASTIC } }
-M.tornillos = { { "b", V(0.5, 0.3, 0.36), C(0, -0.08, 0), rgb(130, 98, 62), "Cardboard" }, { "z", V(0.07, 0.07, 0.36), C(-0.1, 0.12, 0) * A(rad(20), rad(30), 0), GREY, METAL }, { "z", V(0.07, 0.07, 0.36), C(0.1, 0.13, 0) * A(rad(-14), rad(-40), 0), GREY, METAL }, { "z", V(0.13, 0.13, 0.05), C(-0.02, 0.2, -0.14) * A(rad(20), rad(30), 0), STEEL, METAL } }
-M.cinta = { { "z", V(0.56, 0.56, 0.22), C(0, 0, 0), rgb(52, 92, 140), PLASTIC }, { "z", V(0.34, 0.34, 0.24), C(0, 0, 0), rgb(176, 150, 110), "Cardboard" }, { "z", V(0.28, 0.28, 0.25), C(0, 0, 0), BLACK, PLASTIC } }
-M.bateria = { { "b", V(0.96, 0.66, 0.56), C(0, -0.06, 0), rgb(30, 34, 44), PLASTIC }, { "b", V(0.98, 0.12, 0.58), C(0, 0.22, 0), rgb(168, 44, 34), PLASTIC }, { "c", V(0.13, 0.16, 0.13), C(-0.32, 0.34, 0), rgb(170, 172, 174), METAL }, { "c", V(0.13, 0.16, 0.13), C(0.32, 0.34, 0), rgb(170, 172, 174), METAL }, { "b", V(0.6, 0.26, 0.02), C(0, -0.08, -0.29), rgb(206, 176, 50), PLASTIC } }
-M.herramientas = { { "b", V(1.1, 0.42, 0.42), C(0, -0.1, 0), rgb(168, 44, 34), METAL }, { "b", V(1.12, 0.06, 0.44), C(0, 0.1, 0), rgb(110, 28, 22), METAL }, { "b", V(0.5, 0.06, 0.08), C(0, 0.28, 0), BLACK, METAL }, { "b", V(0.06, 0.16, 0.08), C(-0.24, 0.2, 0), BLACK, METAL }, { "b", V(0.06, 0.16, 0.08), C(0.24, 0.2, 0), BLACK, METAL } }
-M.disco = { { "b", V(0.46, 0.62, 0.12), C(0, 0, 0), rgb(150, 154, 158), METAL }, { "z", V(0.36, 0.36, 0.13), C(0, 0.08, 0), rgb(196, 200, 204), METAL }, { "z", V(0.12, 0.12, 0.14), C(0, 0.08, 0), STEEL, METAL }, { "b", V(0.4, 0.1, 0.13), C(0, -0.24, 0), rgb(40, 96, 60), PLASTIC } }
-M.reloj = { { "z", V(0.44, 0.44, 0.1), C(0, 0, 0), rgb(212, 168, 62), METAL }, { "z", V(0.34, 0.34, 0.11), C(0, 0, 0), WHITE, PLASTIC }, { "b", V(0.2, 0.26, 0.05), C(0, 0.32, 0), rgb(212, 168, 62), METAL }, { "b", V(0.2, 0.26, 0.05), C(0, -0.32, 0), rgb(212, 168, 62), METAL }, { "b", V(0.02, 0.14, 0.12), C(0, 0.05, 0), BLACK, PLASTIC }, { "b", V(0.1, 0.02, 0.12), C(0.04, 0, 0), BLACK, PLASTIC } }
-M.expediente = { { "b", V(0.6, 0.86, 0.1), C(0, 0, 0), rgb(168, 140, 92), "Cardboard" }, { "b", V(0.54, 0.8, 0.12), C(0.03, 0.02, 0), WHITE, PLASTIC }, { "b", V(0.6, 0.86, 0.04), C(0, 0, -0.06), rgb(180, 150, 100), "Cardboard" }, { "b", V(0.4, 0.1, 0.05), C(0, 0.18, -0.065), RED, PLASTIC } }
-M.radio = { { "b", V(0.96, 0.7, 0.36), C(0, -0.08, 0), OLIVE, METAL }, { "z", V(0.2, 0.2, 0.06), C(-0.26, 0.06, -0.2), BLACK, PLASTIC }, { "z", V(0.2, 0.2, 0.06), C(0, 0.06, -0.2), BLACK, PLASTIC }, { "b", V(0.26, 0.2, 0.03), C(0.3, 0.06, -0.19), rgb(120, 170, 110), NEON }, { "b", V(0.8, 0.22, 0.03), C(0, -0.24, -0.19), DARK, METAL }, { "c", V(0.03, 0.8, 0.03), C(0.4, 0.6, 0.1), BLACK, METAL } }
+M.venda = {
+	{ "z", V(0.5, 0.5, 0.3), C(0, 0, 0), WHITE, FABRIC },
+	{ "z", V(0.18, 0.18, 0.32), C(0, 0, 0), rgb(150, 146, 134), FABRIC },
+	{ "b", V(0.3, 0.04, 0.3), C(0.22, -0.24, 0), WHITE, FABRIC },
+}
+M.torniquete = {
+	{ "x", V(0.12, 0.56, 0.56), C(0, 0, 0), BLACK, FABRIC },
+	{ "x", V(0.13, 0.42, 0.42), C(0, 0, 0), rgb(60, 60, 60), FABRIC },
+	{ "z", V(0.07, 0.07, 0.5), C(0, 0.3, 0), rgb(190, 60, 30), PLASTIC },
+	{ "b", V(0.16, 0.08, 0.16), C(0, 0.25, 0), DARK, PLASTIC },
+}
+M.ferula = {
+	{ "b", V(0.2, 0.9, 0.05), C(-0.07, 0, 0) * A(0, 0, rad(8)), rgb(196, 108, 46), PLASTIC },
+	{ "b", V(0.2, 0.9, 0.05), C(0.09, 0, 0.06) * A(0, 0, rad(-8)), rgb(80, 100, 120), PLASTIC },
+	{ "b", V(0.34, 0.07, 0.14), C(0, 0.2, 0.03), WHITE, FABRIC },
+	{ "b", V(0.34, 0.07, 0.14), C(0, -0.2, 0.03), WHITE, FABRIC },
+}
+M.botiquin = join({
+	{ "b", V(0.66, 0.56, 0.24), C(0, 0, 0), rgb(196, 122, 42), PLASTIC },
+	{ "b", V(0.68, 0.03, 0.26), C(0, 0.1, 0), rgb(120, 72, 24), PLASTIC },
+}, cross(-0.13, 0.26, WHITE))
+M.botiquin_grande = join({
+	{ "b", V(1.1, 0.72, 0.36), C(0, 0, 0), rgb(76, 82, 58), FABRIC },
+	{ "b", V(1.12, 0.04, 0.38), C(0, 0.16, 0), BLACK, FABRIC },
+	{ "b", V(0.34, 0.06, 0.1), C(0, 0.4, 0), BLACK, FABRIC },
+}, { { "b", V(0.38, 0.38, 0.02), C(0, -0.06, -0.185), WHITE, PLASTIC } }, {
+	{ "b", V(0.28, 0.09, 0.03), C(0, -0.06, -0.19), RED, PLASTIC },
+	{ "b", V(0.09, 0.28, 0.03), C(0, -0.06, -0.19), RED, PLASTIC },
+})
+M.cirugia = {
+	{ "b", V(1.1, 0.6, 0.14), C(0, 0, 0), rgb(58, 88, 92), FABRIC },
+	{ "b", V(0.05, 0.46, 0.05), C(-0.34, 0, -0.09), GREY, METAL },
+	{ "b", V(0.05, 0.46, 0.05), C(-0.17, 0, -0.09) * A(0, 0, rad(7)), rgb(190, 194, 196), METAL },
+	{ "b", V(0.04, 0.42, 0.05), C(0, 0, -0.09), rgb(190, 194, 196), METAL },
+	{ "b", V(0.04, 0.42, 0.05), C(0.12, 0, -0.09) * A(0, 0, rad(-12)), rgb(190, 194, 196), METAL },
+	{ "b", V(0.2, 0.3, 0.05), C(0.36, 0, -0.09), WHITE, PLASTIC },
+}
+M.analgesico = {
+	{ "c", V(0.34, 0.5, 0.34), C(0, -0.05, 0), rgb(206, 122, 40), PLASTIC },
+	{ "c", V(0.36, 0.26, 0.36), C(0, -0.06, 0), WHITE, PLASTIC },
+	{ "c", V(0.38, 0.12, 0.38), C(0, 0.25, 0), WHITE, PLASTIC },
+}
+M.agua = {
+	{ "c", V(0.3, 0.62, 0.3), C(0, -0.06, 0), rgb(110, 168, 200), GLASS },
+	{ "c", V(0.31, 0.2, 0.31), C(0, -0.04, 0), rgb(40, 84, 150), PLASTIC },
+	{ "c", V(0.14, 0.12, 0.14), C(0, 0.3, 0), rgb(40, 84, 150), PLASTIC },
+}
+M.conserva = {
+	{ "c", V(0.46, 0.34, 0.46), C(0, 0, 0), rgb(150, 40, 32), METAL },
+	{ "c", V(0.48, 0.04, 0.48), C(0, 0.18, 0), rgb(180, 182, 182), METAL },
+	{ "c", V(0.48, 0.04, 0.48), C(0, -0.18, 0), rgb(180, 182, 182), METAL },
+	{ "c", V(0.47, 0.12, 0.47), C(0, 0, 0), rgb(224, 206, 150), PLASTIC },
+}
+M.galletas = {
+	{ "b", V(0.56, 0.4, 0.16), C(0, 0, 0), rgb(116, 104, 74), "Cardboard" },
+	{ "b", V(0.4, 0.14, 0.17), C(0, 0.04, 0), BLACK, PLASTIC },
+}
+M.tornillos = {
+	{ "b", V(0.5, 0.3, 0.36), C(0, -0.08, 0), rgb(130, 98, 62), "Cardboard" },
+	{ "z", V(0.07, 0.07, 0.36), C(-0.1, 0.12, 0) * A(rad(20), rad(30), 0), GREY, METAL },
+	{ "z", V(0.07, 0.07, 0.36), C(0.1, 0.13, 0) * A(rad(-14), rad(-40), 0), GREY, METAL },
+	{ "z", V(0.13, 0.13, 0.05), C(-0.02, 0.2, -0.14) * A(rad(20), rad(30), 0), STEEL, METAL },
+}
+M.cinta = {
+	{ "z", V(0.56, 0.56, 0.22), C(0, 0, 0), rgb(52, 92, 140), PLASTIC },
+	{ "z", V(0.34, 0.34, 0.24), C(0, 0, 0), rgb(176, 150, 110), "Cardboard" },
+	{ "z", V(0.28, 0.28, 0.25), C(0, 0, 0), BLACK, PLASTIC },
+}
+M.bateria = {
+	{ "b", V(0.96, 0.66, 0.56), C(0, -0.06, 0), rgb(30, 34, 44), PLASTIC },
+	{ "b", V(0.98, 0.12, 0.58), C(0, 0.22, 0), rgb(168, 44, 34), PLASTIC },
+	{ "c", V(0.13, 0.16, 0.13), C(-0.32, 0.34, 0), rgb(170, 172, 174), METAL },
+	{ "c", V(0.13, 0.16, 0.13), C(0.32, 0.34, 0), rgb(170, 172, 174), METAL },
+	{ "b", V(0.6, 0.26, 0.02), C(0, -0.08, -0.29), rgb(206, 176, 50), PLASTIC },
+}
+M.herramientas = {
+	{ "b", V(1.1, 0.42, 0.42), C(0, -0.1, 0), rgb(168, 44, 34), METAL },
+	{ "b", V(1.12, 0.06, 0.44), C(0, 0.1, 0), rgb(110, 28, 22), METAL },
+	{ "b", V(0.5, 0.06, 0.08), C(0, 0.28, 0), BLACK, METAL },
+	{ "b", V(0.06, 0.16, 0.08), C(-0.24, 0.2, 0), BLACK, METAL },
+	{ "b", V(0.06, 0.16, 0.08), C(0.24, 0.2, 0), BLACK, METAL },
+}
+M.disco = {
+	{ "b", V(0.46, 0.62, 0.12), C(0, 0, 0), rgb(150, 154, 158), METAL },
+	{ "z", V(0.36, 0.36, 0.13), C(0, 0.08, 0), rgb(196, 200, 204), METAL },
+	{ "z", V(0.12, 0.12, 0.14), C(0, 0.08, 0), STEEL, METAL },
+	{ "b", V(0.4, 0.1, 0.13), C(0, -0.24, 0), rgb(40, 96, 60), PLASTIC },
+}
+M.reloj = {
+	{ "z", V(0.44, 0.44, 0.1), C(0, 0, 0), rgb(212, 168, 62), METAL },
+	{ "z", V(0.34, 0.34, 0.11), C(0, 0, 0), WHITE, PLASTIC },
+	{ "b", V(0.2, 0.26, 0.05), C(0, 0.32, 0), rgb(212, 168, 62), METAL },
+	{ "b", V(0.2, 0.26, 0.05), C(0, -0.32, 0), rgb(212, 168, 62), METAL },
+	{ "b", V(0.02, 0.14, 0.12), C(0, 0.05, 0), BLACK, PLASTIC },
+	{ "b", V(0.1, 0.02, 0.12), C(0.04, 0, 0), BLACK, PLASTIC },
+}
+M.expediente = {
+	{ "b", V(0.6, 0.86, 0.1), C(0, 0, 0), rgb(168, 140, 92), "Cardboard" },
+	{ "b", V(0.54, 0.8, 0.12), C(0.03, 0.02, 0), WHITE, PLASTIC },
+	{ "b", V(0.6, 0.86, 0.04), C(0, 0, -0.06), rgb(180, 150, 100), "Cardboard" },
+	{ "b", V(0.4, 0.1, 0.05), C(0, 0.18, -0.065), RED, PLASTIC },
+}
+M.radio = {
+	{ "b", V(0.96, 0.7, 0.36), C(0, -0.08, 0), OLIVE, METAL },
+	{ "z", V(0.2, 0.2, 0.06), C(-0.26, 0.06, -0.2), BLACK, PLASTIC },
+	{ "z", V(0.2, 0.2, 0.06), C(0, 0.06, -0.2), BLACK, PLASTIC },
+	{ "b", V(0.26, 0.2, 0.03), C(0.3, 0.06, -0.19), rgb(120, 170, 110), NEON },
+	{ "b", V(0.8, 0.22, 0.03), C(0, -0.24, -0.19), DARK, METAL },
+	{ "c", V(0.03, 0.8, 0.03), C(0.4, 0.6, 0.1), BLACK, METAL },
+}
 
 ---------------------------------------------------------------- CUERPOS DE LOS ENEMIGOS
 -- Extremidades: a = largo. Cada hueso tiene su eje en Y y el centro en (0,0,0).
@@ -331,13 +433,24 @@ local function body(o: any): { any }
 		end
 	end
 	if not o.covered then
-		add({ "e", V(0.6, 0.42, 0.56), C(0, -0.3, -0.1), skin, PLASTIC, HEAD },
-			{ "w", V(0.12, 0.2, 0.13), C(0, -0.03, -0.49), skin, PLASTIC, HEAD })
+		add(
+			{ "e", V(0.6, 0.42, 0.56), C(0, -0.3, -0.1), skin, PLASTIC, HEAD },
+			{ "w", V(0.12, 0.2, 0.13), C(0, -0.03, -0.49), skin, PLASTIC, HEAD }
+		)
 		for _, s in ipairs({ -1, 1 }) do
-			add({ "e", V(0.1, 0.22, 0.16), C(s * 0.42, 0, 0.03), skin, PLASTIC, HEAD },
+			add(
+				{ "e", V(0.1, 0.22, 0.16), C(s * 0.42, 0, 0.03), skin, PLASTIC, HEAD },
 				{ "e", V(0.12, 0.07, 0.05), C(s * 0.16, 0.08, -0.435), rgb(226, 224, 218), PLASTIC, HEAD },
 				{ "e", V(0.055, 0.06, 0.03), C(s * 0.16, 0.08, -0.458), rgb(48, 56, 60), PLASTIC, HEAD },
-				{ "b", V(0.19, 0.045, 0.05), C(s * 0.16, 0.17, -0.45) * A(0, 0, rad(s * -7)), rgb(52, 38, 28), FABRIC, HEAD })
+				{
+					"b",
+					V(0.19, 0.045, 0.05),
+					C(s * 0.16, 0.17, -0.45) * A(0, 0, rad(s * -7)),
+					rgb(52, 38, 28),
+					FABRIC,
+					HEAD,
+				}
+			)
 		end
 		add({ "b", V(0.24, 0.035, 0.05), C(0, -0.27, -0.4), rgb(128, 76, 66), PLASTIC, HEAD })
 		if o.beard then
@@ -356,17 +469,39 @@ local function body(o: any): { any }
 			{ "e", V(0.12, 0.24, 0.12), C(s * -0.14, -0.02, -0.12), gloves, LEATHER, side .. "Hand" },
 			{ "e", V(0.62, 1.5, 0.68), C(0, 0.02, 0), legs, FABRIC, side .. "UpperLeg" },
 			{ "e", V(0.5, 1.42, 0.54), C(0, 0.04, 0.02), legs, FABRIC, side .. "LowerLeg" },
-			{ "c", V(0.46, 0.5, 0.46), C(0, -0.34, 0.01), if o.sneakers then legs else boots, if o.sneakers then FABRIC else LEATHER, side .. "LowerLeg" },
+			{
+				"c",
+				V(0.46, 0.5, 0.46),
+				C(0, -0.34, 0.01),
+				if o.sneakers then legs else boots,
+				if o.sneakers then FABRIC else LEATHER,
+				side .. "LowerLeg",
+			},
 			{ "e", V(0.46, 0.4, 0.92), C(0, 0.02, -0.16), boots, LEATHER, side .. "Foot" },
-			{ "e", V(0.45, 0.16, 0.96), C(0, -0.08, -0.16), if o.sneakers then WHITE else BLACK, "Rubber", side .. "Foot" }
+			{
+				"e",
+				V(0.45, 0.16, 0.96),
+				C(0, -0.08, -0.16),
+				if o.sneakers then WHITE else BLACK,
+				"Rubber",
+				side .. "Foot",
+			}
 		)
 		if o.stripe then
 			for i = -1, 1 do
-				add({ "b", V(0.03, 0.8, 0.035), C(s * 0.315, 0, i * 0.07), o.stripe, FABRIC, side .. "UpperLeg" }, { "b", V(0.03, 0.8, 0.035), C(s * 0.25, 0.1, i * 0.07), o.stripe, FABRIC, side .. "LowerLeg" }, { "b", V(0.03, 0.66, 0.03), C(s * 0.24, 0, i * 0.06), o.stripe, FABRIC, side .. "UpperArm" })
+				add(
+					{ "b", V(0.03, 0.8, 0.035), C(s * 0.315, 0, i * 0.07), o.stripe, FABRIC, side .. "UpperLeg" },
+					{ "b", V(0.03, 0.8, 0.035), C(s * 0.25, 0.1, i * 0.07), o.stripe, FABRIC, side .. "LowerLeg" },
+					{ "b", V(0.03, 0.66, 0.03), C(s * 0.24, 0, i * 0.06), o.stripe, FABRIC, side .. "UpperArm" }
+				)
 			end
 		end
 		if o.pads then
-			add({ "e", V(0.46, 0.42, 0.24), C(0, 0.5, -0.26), BLACK, PLASTIC, side .. "LowerLeg" }, { "c", V(0.55, 0.08, 0.58), C(0, 0.42, 0), BLACK, FABRIC, side .. "LowerLeg" }, { "e", V(0.34, 0.34, 0.2), C(0, 0.42, 0.18), BLACK, PLASTIC, side .. "LowerArm" })
+			add(
+				{ "e", V(0.46, 0.42, 0.24), C(0, 0.5, -0.26), BLACK, PLASTIC, side .. "LowerLeg" },
+				{ "c", V(0.55, 0.08, 0.58), C(0, 0.42, 0), BLACK, FABRIC, side .. "LowerLeg" },
+				{ "e", V(0.34, 0.34, 0.2), C(0, 0.42, 0.18), BLACK, PLASTIC, side .. "LowerArm" }
+			)
 			for _, p in ipairs(pouch(s * 0.34, 0.12, 0, 0.17, 0.44, legs, side .. "UpperLeg")) do
 				add(p)
 			end
@@ -374,56 +509,168 @@ local function body(o: any): { any }
 		if o.camo then
 			for i, c in ipairs(o.camo) do
 				local a = i * 1.9 + s
-				add({ "e", V(0.3, 0.26, 0.3), C(math.sin(a) * 0.18, 0.34 - i * 0.2, math.cos(a) * 0.2), c, FABRIC, side .. "UpperLeg" },
-					{ "e", V(0.24, 0.24, 0.24), C(math.sin(a + 1) * 0.14, 0.3 - i * 0.16, math.cos(a + 1) * 0.16), c, FABRIC, side .. "LowerLeg" },
-					{ "e", V(0.22, 0.22, 0.24), C(math.sin(a + 2) * 0.13, 0.3 - i * 0.17, math.cos(a + 2) * 0.14), c, FABRIC, side .. "UpperArm" },
-					{ "e", V(0.2, 0.2, 0.22), C(math.sin(a) * 0.11, 0.3 - i * 0.16, math.cos(a) * 0.12), c, FABRIC, side .. "LowerArm" })
+				add({
+					"e",
+					V(0.3, 0.26, 0.3),
+					C(math.sin(a) * 0.18, 0.34 - i * 0.2, math.cos(a) * 0.2),
+					c,
+					FABRIC,
+					side .. "UpperLeg",
+				}, {
+					"e",
+					V(0.24, 0.24, 0.24),
+					C(math.sin(a + 1) * 0.14, 0.3 - i * 0.16, math.cos(a + 1) * 0.16),
+					c,
+					FABRIC,
+					side .. "LowerLeg",
+				}, {
+					"e",
+					V(0.22, 0.22, 0.24),
+					C(math.sin(a + 2) * 0.13, 0.3 - i * 0.17, math.cos(a + 2) * 0.14),
+					c,
+					FABRIC,
+					side .. "UpperArm",
+				}, {
+					"e",
+					V(0.2, 0.2, 0.22),
+					C(math.sin(a) * 0.11, 0.3 - i * 0.16, math.cos(a) * 0.12),
+					c,
+					FABRIC,
+					side .. "LowerArm",
+				})
 			end
 		end
 		if o.coat then
 			-- Faldón de gabardina, abierto por delante
-			add({ "e", V(0.74, 2.3, 0.96), C(s * 0.06, -0.3, 0.1), o.coat, LEATHER, side .. "UpperLeg" }, { "e", V(0.12, 0.5, 0.52), C(s * 0.2, 0.34, 0), o.coat, LEATHER, side .. "UpperArm" })
+			add(
+				{ "e", V(0.74, 2.3, 0.96), C(s * 0.06, -0.3, 0.1), o.coat, LEATHER, side .. "UpperLeg" },
+				{ "e", V(0.12, 0.5, 0.52), C(s * 0.2, 0.34, 0), o.coat, LEATHER, side .. "UpperArm" }
+			)
 		end
 	end
 	if o.hood then
-		add({ "e", V(1.02, 0.6, 0.62), C(0, 0.68, 0.34), top, FABRIC, TORSO }, { "b", V(0.04, 0.34, 0.03), C(-0.12, 0.34, -0.48), WHITE, FABRIC, TORSO }, { "b", V(0.04, 0.28, 0.03), C(0.12, 0.37, -0.48), WHITE, FABRIC, TORSO }, { "b", V(0.7, 0.3, 0.08), C(0, -0.36, -0.42), top2, FABRIC, TORSO })
+		add(
+			{ "e", V(1.02, 0.6, 0.62), C(0, 0.68, 0.34), top, FABRIC, TORSO },
+			{ "b", V(0.04, 0.34, 0.03), C(-0.12, 0.34, -0.48), WHITE, FABRIC, TORSO },
+			{ "b", V(0.04, 0.28, 0.03), C(0.12, 0.37, -0.48), WHITE, FABRIC, TORSO },
+			{ "b", V(0.7, 0.3, 0.08), C(0, -0.36, -0.42), top2, FABRIC, TORSO }
+		)
 	end
 	if o.zip then
-		add({ "b", V(0.05, 1.0, 0.04), C(0, 0, -0.475), rgb(150, 150, 148), METAL, TORSO }, { "b", V(0.62, 0.2, 0.62), C(0, 0.7, 0), top, FABRIC, TORSO })
+		add(
+			{ "b", V(0.05, 1.0, 0.04), C(0, 0, -0.475), rgb(150, 150, 148), METAL, TORSO },
+			{ "b", V(0.62, 0.2, 0.62), C(0, 0.7, 0), top, FABRIC, TORSO }
+		)
 	end
 	if o.beanie then
-		add({ "e", V(0.94, 0.78, 1.02), C(0, 0.24, 0.02), o.beanie, FABRIC, HEAD }, { "c", V(0.94, 0.17, 1.0), C(0, 0.2, 0.01), o.beanie, FABRIC, HEAD })
+		add(
+			{ "e", V(0.94, 0.78, 1.02), C(0, 0.24, 0.02), o.beanie, FABRIC, HEAD },
+			{ "c", V(0.94, 0.17, 1.0), C(0, 0.2, 0.01), o.beanie, FABRIC, HEAD }
+		)
 	end
 	if o.cap then
-		add({ "e", V(0.94, 0.7, 1.02), C(0, 0.26, 0.02), o.cap, FABRIC, HEAD }, { "b", V(0.62, 0.05, 0.42), C(0, 0.26, -0.62) * A(rad(-8), 0, 0), o.cap, FABRIC, HEAD })
+		add(
+			{ "e", V(0.94, 0.7, 1.02), C(0, 0.26, 0.02), o.cap, FABRIC, HEAD },
+			{ "b", V(0.62, 0.05, 0.42), C(0, 0.26, -0.62) * A(rad(-8), 0, 0), o.cap, FABRIC, HEAD }
+		)
 	end
 	if o.coat then
-		add({ "b", V(0.3, 1.0, 0.1), C(-0.3, 0.02, -0.46) * A(0, 0, rad(-6)), o.coat, LEATHER, TORSO }, { "b", V(0.3, 1.0, 0.1), C(0.3, 0.02, -0.46) * A(0, 0, rad(6)), o.coat, LEATHER, TORSO }, { "e", V(1.08, 0.5, 0.86), C(0, 0.66, 0.08), o.coat, LEATHER, TORSO })
+		add(
+			{ "b", V(0.3, 1.0, 0.1), C(-0.3, 0.02, -0.46) * A(0, 0, rad(-6)), o.coat, LEATHER, TORSO },
+			{ "b", V(0.3, 1.0, 0.1), C(0.3, 0.02, -0.46) * A(0, 0, rad(6)), o.coat, LEATHER, TORSO },
+			{ "e", V(1.08, 0.5, 0.86), C(0, 0.66, 0.08), o.coat, LEATHER, TORSO }
+		)
 	end
 	return list
 end
 local SKIN = { rgb(204, 164, 138), rgb(188, 146, 118), rgb(214, 178, 154) }
 Models.Outfits = {
 	saqueador = {
-		{ top = rgb(32, 40, 58), legs = rgb(30, 36, 50), boots = rgb(200, 198, 190), skin = SKIN[1], stripe = WHITE, sneakers = true, zip = true, beanie = rgb(28, 28, 30) },
-		{ top = rgb(88, 88, 86), legs = rgb(54, 66, 88), boots = rgb(66, 52, 38), skin = SKIN[3], hood = true, cap = rgb(40, 44, 38), beard = rgb(72, 52, 38) },
-		{ top = rgb(82, 76, 54), top2 = rgb(74, 70, 50), legs = rgb(58, 56, 46), boots = rgb(40, 34, 28), skin = SKIN[2], zip = true, beanie = rgb(70, 40, 34), beard = rgb(40, 32, 28) },
-		{ top = rgb(96, 40, 36), legs = rgb(44, 44, 46), boots = rgb(40, 34, 28), skin = SKIN[1], hood = true, covered = true },
+		{
+			top = rgb(32, 40, 58),
+			legs = rgb(30, 36, 50),
+			boots = rgb(200, 198, 190),
+			skin = SKIN[1],
+			stripe = WHITE,
+			sneakers = true,
+			zip = true,
+			beanie = rgb(28, 28, 30),
+		},
+		{
+			top = rgb(88, 88, 86),
+			legs = rgb(54, 66, 88),
+			boots = rgb(66, 52, 38),
+			skin = SKIN[3],
+			hood = true,
+			cap = rgb(40, 44, 38),
+			beard = rgb(72, 52, 38),
+		},
+		{
+			top = rgb(82, 76, 54),
+			top2 = rgb(74, 70, 50),
+			legs = rgb(58, 56, 46),
+			boots = rgb(40, 34, 28),
+			skin = SKIN[2],
+			zip = true,
+			beanie = rgb(70, 40, 34),
+			beard = rgb(40, 32, 28),
+		},
+		{
+			top = rgb(96, 40, 36),
+			legs = rgb(44, 44, 46),
+			boots = rgb(40, 34, 28),
+			skin = SKIN[1],
+			hood = true,
+			covered = true,
+		},
 	},
 	soldado = {
-		{ top = rgb(88, 90, 66), legs = rgb(84, 86, 64), boots = rgb(92, 76, 54), skin = SKIN[2], gloves = rgb(40, 42, 38), pads = true, covered = true, camo = { rgb(62, 66, 44), rgb(112, 98, 70), rgb(48, 46, 36) } },
-		{ top = rgb(62, 66, 68), legs = rgb(56, 60, 62), boots = rgb(34, 34, 34), skin = SKIN[1], gloves = rgb(26, 26, 27), pads = true, covered = true, camo = { rgb(44, 47, 50), rgb(84, 88, 90), rgb(34, 36, 38) } },
+		{
+			top = rgb(88, 90, 66),
+			legs = rgb(84, 86, 64),
+			boots = rgb(92, 76, 54),
+			skin = SKIN[2],
+			gloves = rgb(40, 42, 38),
+			pads = true,
+			covered = true,
+			camo = { rgb(62, 66, 44), rgb(112, 98, 70), rgb(48, 46, 36) },
+		},
+		{
+			top = rgb(62, 66, 68),
+			legs = rgb(56, 60, 62),
+			boots = rgb(34, 34, 34),
+			skin = SKIN[1],
+			gloves = rgb(26, 26, 27),
+			pads = true,
+			covered = true,
+			camo = { rgb(44, 47, 50), rgb(84, 88, 90), rgb(34, 36, 38) },
+		},
 	},
 	jefe = {
-		{ top = rgb(40, 38, 36), legs = rgb(44, 46, 40), boots = rgb(26, 24, 22), skin = SKIN[3], gloves = rgb(24, 22, 20), covered = true, coat = rgb(58, 42, 32) },
+		{
+			top = rgb(40, 38, 36),
+			legs = rgb(44, 46, 40),
+			boots = rgb(26, 24, 22),
+			skin = SKIN[3],
+			gloves = rgb(24, 22, 20),
+			covered = true,
+			coat = rgb(58, 42, 32),
+		},
 	},
 }
 Models.body = body
 
 ---------------------------------------------------------------- CONSTRUCCIÓN
 local MATERIAL: { [string]: Enum.Material } = {
-	Fabric = Enum.Material.Fabric, Metal = Enum.Material.Metal, SmoothPlastic = Enum.Material.SmoothPlastic, Wood = Enum.Material.Wood,
-	Leather = Enum.Material.Leather, Neon = Enum.Material.Neon, Glass = Enum.Material.Glass, Rubber = Enum.Material.Rubber, Cardboard = Enum.Material.Cardboard,
+	Fabric = Enum.Material.Fabric,
+	Metal = Enum.Material.Metal,
+	SmoothPlastic = Enum.Material.SmoothPlastic,
+	Wood = Enum.Material.Wood,
+	Leather = Enum.Material.Leather,
+	Neon = Enum.Material.Neon,
+	Glass = Enum.Material.Glass,
+	Rubber = Enum.Material.Rubber,
+	Cardboard = Enum.Material.Cardboard,
 }
 local UPRIGHT = A(0, 0, rad(90)) -- el cilindro de Roblox está tumbado en X
 local ALONGZ = A(0, rad(90), 0)
@@ -464,7 +711,13 @@ function Models.part(p: any, parent: Instance): Part
 end
 
 -- Pega las piezas a una base (o a los huesos de un personaje si bones existe).
-function Models.attach(pieces: { any }, parent: Instance, base: BasePart?, offset: CFrame?, bones: { [string]: BasePart }?)
+function Models.attach(
+	pieces: { any },
+	parent: Instance,
+	base: BasePart?,
+	offset: CFrame?,
+	bones: { [string]: BasePart }?
+)
 	for _, p in ipairs(pieces) do
 		local to = if bones and p[6] then bones[p[6]] else base
 		if to then

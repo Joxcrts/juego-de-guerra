@@ -37,16 +37,36 @@ local function emitter(size: Vector3, props: { [string]: any }): (Part, Particle
 end
 
 local dustBox, dust = emitter(Vector3.new(44, 18, 44), {
-	Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(206, 206, 198)), LightInfluence = 1,
-	Size = NumberSequence.new(0.07, 0.11), Transparency = NumberSequence.new(0.45, 1), Lifetime = NumberRange.new(4, 7),
-	Rate = A.Dust * (if mobile then 0.4 else 1), Speed = NumberRange.new(0.3, 1), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.5, -0.12, 0.2),
+	Texture = "rbxasset://textures/particles/smoke_main.dds",
+	Color = ColorSequence.new(Color3.fromRGB(206, 206, 198)),
+	LightInfluence = 1,
+	Size = NumberSequence.new(0.07, 0.11),
+	Transparency = NumberSequence.new(0.45, 1),
+	Lifetime = NumberRange.new(4, 7),
+	Rate = A.Dust * (if mobile then 0.4 else 1),
+	Speed = NumberRange.new(0.3, 1),
+	SpreadAngle = Vector2.new(180, 180),
+	Acceleration = Vector3.new(0.5, -0.12, 0.2),
 })
 local fogBox, fog = emitter(Vector3.new(150, 1, 150), {
-	Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(176, 184, 190)), LightInfluence = 1,
-	Size = NumberSequence.new(13, 21), Lifetime = NumberRange.new(9, 14), Rate = A.Fog * (if mobile then 0.4 else 1),
+	Texture = "rbxasset://textures/particles/smoke_main.dds",
+	Color = ColorSequence.new(Color3.fromRGB(176, 184, 190)),
+	LightInfluence = 1,
+	Size = NumberSequence.new(13, 21),
+	Lifetime = NumberRange.new(9, 14),
+	Rate = A.Fog * (if mobile then 0.4 else 1),
 	-- Aparece y se va despacio, y nunca llega a tapar a nadie.
-	Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.93), NumberSequenceKeypoint.new(0.7, 0.94), NumberSequenceKeypoint.new(1, 1) }),
-	Speed = NumberRange.new(0.2, 0.8), SpreadAngle = Vector2.new(180, 10), Acceleration = Vector3.new(0.25, 0, 0.1), RotSpeed = NumberRange.new(-6, 6), Rotation = NumberRange.new(0, 360),
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.35, 0.93),
+		NumberSequenceKeypoint.new(0.7, 0.94),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+	Speed = NumberRange.new(0.2, 0.8),
+	SpreadAngle = Vector2.new(180, 10),
+	Acceleration = Vector3.new(0.25, 0, 0.1),
+	RotSpeed = NumberRange.new(-6, 6),
+	Rotation = NumberRange.new(0, 360),
 })
 
 local params = RaycastParams.new()
@@ -63,7 +83,10 @@ RunService.Heartbeat:Connect(function(dt)
 		nextLook = now + 0.25
 		local up = workspace:Raycast(eye, Vector3.new(0, 70, 0), params)
 		roof = up and up.Distance
-		local want = if not inRaid or not roof then Enum.ReverbType.City elseif roof > 12 then Enum.ReverbType.Hangar else Enum.ReverbType.StoneRoom
+		local want = if not inRaid or not roof
+			then Enum.ReverbType.City
+			elseif roof > 12 then Enum.ReverbType.Hangar
+			else Enum.ReverbType.StoneRoom
 		if want ~= reverb then
 			reverb = want
 			SoundService.AmbientReverb = want
@@ -120,43 +143,70 @@ end
 
 -- Sonidos turbios y aterradores de zona de guerra a lo lejos.
 local FAR: { { any } } = {
-	{ 4.5, function()
-		Sfx.at("crow", around(50, 130, 35), 0.85, 340, 0.9 + math.random() * 0.12)
-	end },
-	{ 2.0, function()
-		Sfx.at("wolves", around(200, 320, 5), 0.65, 700, 0.85 + math.random() * 0.1)
-	end },
-	{ 4.0, function()
-		Sfx.at("metal_groan", around(45, 135, 10), 0.78, 300, 0.82 + math.random() * 0.2)
-	end },
-	{ 3.5, function()
-		Sfx.at("war_scream", around(110, 260, 8), 0.82, 460, 0.88 + math.random() * 0.18)
-	end },
-	{ 3.5, function()
-		Sfx.at("war_groan", around(70, 180, 6), 0.76, 340, 0.85 + math.random() * 0.2)
-	end },
-	{ 2.5, function()
-		Sfx.at("war_siren", around(260, 420, 40), 0.72, 950, 0.9 + math.random() * 0.15)
-	end },
-	{ 3.0, function()
-		Sfx.at("horror_whisper", around(24, 60, 8), 0.55, 180, 0.85 + math.random() * 0.2)
-	end },
-	{ 3.0, function()
-		-- Bombardeo lejano de artillería (2 a 3 detonaciones sordas)
-		local where = around(300, 460, 5)
-		for _ = 1, math.random(2, 3) do
-			Sfx.at("war_boom", where, 0.9, 1050, 0.78 + math.random() * 0.14)
-			task.wait(0.7 + math.random() * 1.1)
-		end
-	end },
-	{ 4.5, function()
-		-- Un tiroteo intenso en otro sector del frente.
-		local where = around(290, 480, 10)
-		for _ = 1, math.random(3, 7) do
-			Sfx.at("shot_far", where, 0.62, 950, 0.88 + math.random() * 0.14)
-			task.wait(if math.random() < 0.72 then 0.1 else 0.4 + math.random() * 0.6)
-		end
-	end },
+	{
+		4.5,
+		function()
+			Sfx.at("crow", around(50, 130, 35), 0.85, 340, 0.9 + math.random() * 0.12)
+		end,
+	},
+	{
+		2.0,
+		function()
+			Sfx.at("wolves", around(200, 320, 5), 0.65, 700, 0.85 + math.random() * 0.1)
+		end,
+	},
+	{
+		4.0,
+		function()
+			Sfx.at("metal_groan", around(45, 135, 10), 0.78, 300, 0.82 + math.random() * 0.2)
+		end,
+	},
+	{
+		3.5,
+		function()
+			Sfx.at("war_scream", around(110, 260, 8), 0.82, 460, 0.88 + math.random() * 0.18)
+		end,
+	},
+	{
+		3.5,
+		function()
+			Sfx.at("war_groan", around(70, 180, 6), 0.76, 340, 0.85 + math.random() * 0.2)
+		end,
+	},
+	{
+		2.5,
+		function()
+			Sfx.at("war_siren", around(260, 420, 40), 0.72, 950, 0.9 + math.random() * 0.15)
+		end,
+	},
+	{
+		3.0,
+		function()
+			Sfx.at("horror_whisper", around(24, 60, 8), 0.55, 180, 0.85 + math.random() * 0.2)
+		end,
+	},
+	{
+		3.0,
+		function()
+			-- Bombardeo lejano de artillería (2 a 3 detonaciones sordas)
+			local where = around(300, 460, 5)
+			for _ = 1, math.random(2, 3) do
+				Sfx.at("war_boom", where, 0.9, 1050, 0.78 + math.random() * 0.14)
+				task.wait(0.7 + math.random() * 1.1)
+			end
+		end,
+	},
+	{
+		4.5,
+		function()
+			-- Un tiroteo intenso en otro sector del frente.
+			local where = around(290, 480, 10)
+			for _ = 1, math.random(3, 7) do
+				Sfx.at("shot_far", where, 0.62, 950, 0.88 + math.random() * 0.14)
+				task.wait(if math.random() < 0.72 then 0.1 else 0.4 + math.random() * 0.6)
+			end
+		end,
+	},
 }
 task.spawn(function()
 	while true do

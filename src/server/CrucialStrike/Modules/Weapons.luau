@@ -24,7 +24,15 @@ end
 
 -- Lanza la bala y avisa a todos los clientes para que pinten sonido, impacto y sangre.
 -- scale: parte del daño que hace (los enemigos pegan menos).
-function Weapons.shoot(shooter: Model, attacker: any, origin: Vector3, dir: Vector3, weapon: string, round: string, scale: number)
+function Weapons.shoot(
+	shooter: Model,
+	attacker: any,
+	origin: Vector3,
+	dir: Vector3,
+	weapon: string,
+	round: string,
+	scale: number
+)
 	local gun, ammo = Items.Defs[weapon].weapon, Items.Defs[round].ammo
 	bagsFolder = bagsFolder or workspace:FindFirstChild("Bags")
 	botsFolder = botsFolder or workspace:FindFirstChild("Bots")
@@ -43,7 +51,17 @@ function Weapons.shoot(shooter: Model, attacker: any, origin: Vector3, dir: Vect
 		local face = part == "Head" and rel.Z < -0.25 and rel.Y < 0.14
 		local armor = Combat.cover(victim.holder, part, face)
 		local damage, through = Combat.resolve(ammo, armor, math.random)
-		Core.fxNear(origin, 540, "shot", shooter, origin, hit.Position, hit.Normal, if through then "flesh" else "armor", weapon)
+		Core.fxNear(
+			origin,
+			540,
+			"shot",
+			shooter,
+			origin,
+			hit.Position,
+			hit.Normal,
+			if through then "flesh" else "armor",
+			weapon
+		)
 		Health.damage(victim, part, damage * scale * (0.92 + math.random() * 0.16), attacker, through)
 		if victim.player and armor then
 			Core.sendInv(victim.player)
@@ -63,8 +81,15 @@ function Weapons.fire(player: Player, origin: any, dir: any)
 	local item = Gear.weapon(s)
 	local mag = item and item.mag
 	-- El origen debe estar junto al personaje; la cadencia, dentro de lo que da el arma.
-	if not e or not mag or mag.rounds <= 0 or s.reloading or now < (s.busy or 0) or now < (s.nextShot or 0) - 0.18
-		or (origin - root.Position).Magnitude > 7 then
+	if
+		not e
+		or not mag
+		or mag.rounds <= 0
+		or s.reloading
+		or now < (s.busy or 0)
+		or now < (s.nextShot or 0) - 0.18
+		or (origin - root.Position).Magnitude > 7
+	then
 		Gear.send(s) -- corrige el contador del cliente
 		return
 	end
