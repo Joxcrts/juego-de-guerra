@@ -1,0 +1,17 @@
+# Archivos temporales y builds de Rojo / Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+rojo.exe
+build/
+dist/
+
+# Archivos temporales del sistema y editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
