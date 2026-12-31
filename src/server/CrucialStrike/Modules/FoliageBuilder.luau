@@ -11,6 +11,8 @@ local BUSH_COLORS = {
 	Color3.fromRGB(48, 62, 36),
 }
 
+local BUSHES = 145 -- cantidad de arbustos; bájala si el juego va lento en celulares
+
 local ROCK_COLORS = {
 	Color3.fromRGB(98, 98, 92),
 	Color3.fromRGB(84, 86, 80),
@@ -155,53 +157,122 @@ local function probeOpenGrass(
 	local boxSz = Vector3.new(clearance * 2, 11.5, clearance * 2)
 	local hits = workspace:GetPartBoundsInBox(boxCF, boxSz, overlapParams)
 	for _, h in ipairs(hits) do
-		if h.Name ~= "SueloBase" and h.Name ~= "Baseplate" and h.Size.Y > 0.45 then
+		if not h:IsA("Terrain") and h.Name ~= "SueloBase" and h.Name ~= "Baseplate" and h.Size.Y > 0.45 then
 			return nil
 		end
 	end
 	return hit.Position.Y
 end
 
--- Arbusto táctico denso (CanCollide = false para esconderse agachado o acostado)
-local function buildTacticalBush(parent: Instance, x: number, y: number, z: number, rng: Random): Model
+-- Plantas 3D opcionales: si existe ServerStorage/PlantasModelo, sus modelos reemplazan a los arbustos hechos con piezas.
+local function findBushTemplates(): { Model }
+	local out: { Model } = {}
+	local folder = game:GetService("ServerStorage"):FindFirstChild("PlantasModelo")
+	for _, child in ipairs(if folder then folder:GetChildren() else {}) do
+		if child:IsA("Model") and child:FindFirstChildWhichIsA("BasePart", true) then
+			table.insert(out, child)
+		end
+	end
+	return out
+end
+
+local function buildModelBush(parent: Instance, x: number, y: number, z: number, rng: Random, template: Model): Model
+	local m = template:Clone()
+	m.Name = "ArbustoTactico"
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("LuaSourceContainer") then
+			d:Destroy() -- los modelos gratis pueden traer scripts maliciosos
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+		end
+	end
+	m:ScaleTo(m:GetScale() * rng:NextNumber(3, 4.6) / math.max(0.1, m:GetExtentsSize().Y))
+	local box, size = m:GetBoundingBox()
+	local feet = m:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
+	m:PivotTo(CFrame.new(x, y + feet - 0.15, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
+	m.Parent = parent
+	return m
+end
+
+-- Arbusto táctico denso (CanCollide = false para esconderse agachado o acostado): masas de follaje, ramas con hojas y pasto alto.
+local function buildTacticalBush(
+	parent: Instance,
+	x: number,
+	y: number,
+	z: number,
+	rng: Random,
+	templates: { Model }
+): Model
+	if #templates > 0 then
+		return buildModelBush(parent, x, y, z, rng, templates[rng:NextInteger(1, #templates)])
+	end
 	local m = Instance.new("Model")
 	m.Name = "ArbustoTactico"
-	local baseCol = BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)]
+	local base = BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)]
 	local yaw = rng:NextNumber(0, math.pi * 2)
 	local scale = rng:NextNumber(0.85, 1.38)
+	local function tone(): Color3
+		return base:Lerp(BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)], rng:NextNumber(0.1, 0.7))
+	end
 
-	local mainW = rng:NextNumber(4.4, 6.2) * scale
-	local mainH = rng:NextNumber(2.8, 4.0) * scale
-	local mainD = rng:NextNumber(4.2, 6.0) * scale
-	local root = makePart(
-		m,
-		"FollajeCentro",
-		Vector3.new(mainW, mainH, mainD),
-		CFrame.new(x, y + mainH * 0.38, z) * CFrame.Angles(0, yaw, 0),
-		baseCol,
-		Enum.Material.Grass,
-		Enum.PartType.Ball,
-		false
-	)
-	m.PrimaryPart = root
+	-- Masa central y 3 lóbulos. Una pieza Ball siempre es una esfera, así que cada una usa un solo diámetro.
+	for i = 0, 3 do
+		local diameter = (if i == 0 then rng:NextNumber(3.4, 4.2) else rng:NextNumber(2.2, 3.2)) * scale
+		local ang = yaw + i * 2.1 + rng:NextNumber(-0.4, 0.4)
+		local out = if i == 0 then 0 else rng:NextNumber(1.4, 2.3) * scale
+		local ball = makePart(
+			m,
+			if i == 0 then "FollajeCentro" else "FollajeLobo_" .. i,
+			Vector3.one * diameter,
+			CFrame.new(x + math.cos(ang) * out, y + diameter * 0.3, z + math.sin(ang) * out)
+				* CFrame.Angles(rng:NextNumber(-3, 3), ang, 0),
+			tone(),
+			if i % 2 == 0 then Enum.Material.LeafyGrass else Enum.Material.Grass,
+			Enum.PartType.Ball,
+			false
+		)
+		if i == 0 then
+			m.PrimaryPart = ball
+		end
+	end
 
-	-- 2 lóbulos laterales de distinta altura/tono para romper la simetría
-	for i = 1, 2 do
-		local ang = yaw + i * 2.15 + rng:NextNumber(-0.4, 0.4)
-		local dist = rng:NextNumber(1.6, 2.8) * scale
-		local lw = rng:NextNumber(3.0, 4.8) * scale
-		local lh = rng:NextNumber(2.2, 3.4) * scale
-		local col = BUSH_COLORS[rng:NextInteger(1, #BUSH_COLORS)]
-		local mat = if i == 1 then Enum.Material.LeafyGrass else Enum.Material.Grass
+	-- Hojas anchas que salen del centro y rompen la silueta redonda
+	for i = 1, 7 do
+		local ang = yaw + i * (math.pi * 2 / 7) + rng:NextNumber(-0.3, 0.3)
+		local length = rng:NextNumber(2.2, 3.6) * scale
 		makePart(
 			m,
-			"FollajeLobo_" .. i,
-			Vector3.new(lw, lh, lw * rng:NextNumber(0.85, 1.15)),
-			CFrame.new(x + math.cos(ang) * dist, y + lh * 0.35, z + math.sin(ang) * dist)
-				* CFrame.Angles(rng:NextNumber(-0.15, 0.15), ang, rng:NextNumber(-0.15, 0.15)),
-			col,
-			mat,
-			Enum.PartType.Ball,
+			"Hojas",
+			Vector3.new(rng:NextNumber(0.9, 1.5) * scale, length, 0.12),
+			CFrame.new(x, y + rng:NextNumber(0.6, 1.3) * scale, z)
+				* CFrame.Angles(0, -ang, -rng:NextNumber(0.35, 1.05))
+				* CFrame.new(0, length * 0.62, 0)
+				* CFrame.Angles(0, rng:NextNumber(-0.9, 0.9), 0),
+			tone(),
+			Enum.Material.LeafyGrass,
+			Enum.PartType.Block,
+			false
+		)
+	end
+
+	-- Pasto alto alrededor de la base
+	for _ = 1, 5 do
+		local ang = rng:NextNumber(0, math.pi * 2)
+		local out = rng:NextNumber(2.2, 3.6) * scale
+		local height = rng:NextNumber(1.4, 2.7)
+		makePart(
+			m,
+			"PastoAlto",
+			Vector3.new(0.3, height, 0.08),
+			CFrame.new(x + math.cos(ang) * out, y + height * 0.42, z + math.sin(ang) * out)
+				* CFrame.Angles(rng:NextNumber(-0.3, 0.3), ang, rng:NextNumber(-0.3, 0.3)),
+			tone(),
+			Enum.Material.Grass,
+			Enum.PartType.Block,
 			false
 		)
 	end
@@ -399,26 +470,27 @@ function FoliageBuilder.buildAll(): { bushes: number, trees: number, logs: numbe
 	local keepouts = collectKeepoutPoints()
 	local placed: { { x: number, z: number, r: number } } = {}
 	local templates = findTreeTemplates()
+	local bushTemplates = findBushTemplates()
 	local rng = Random.new(20260418)
 
 	local stats = { bushes = 0, trees = 0, logs = 0, rocks = 0, parts = 0 }
 
 	-- 2) Parches orgánicos de arbustos tácticos en zonas abiertas de pasto (agrupados de 2-3 para cobertura real)
 	local bushAttempts = 0
-	while stats.bushes < 115 and bushAttempts < 900 do
+	while stats.bushes < BUSHES and bushAttempts < 1200 do
 		bushAttempts += 1
 		local cx = rng:NextNumber(-365, 365)
 		local cz = rng:NextNumber(-365, 365)
 		local gy = probeOpenGrass(cx, cz, 5.2, rayParams, overlapParams, keepouts, placed)
 		if gy then
-			buildTacticalBush(bushFolder, cx, gy, cz, rng)
+			buildTacticalBush(bushFolder, cx, gy, cz, rng, bushTemplates)
 			table.insert(placed, { x = cx, z = cz, r = 4.6 })
 			stats.bushes += 1
 
 			-- 1 o 2 arbustos satélites cercanos formando un seto natural para esconderse agachado/acostado
 			local clusterExtra = rng:NextInteger(1, 2)
 			for _ = 1, clusterExtra do
-				if stats.bushes >= 115 then
+				if stats.bushes >= BUSHES then
 					break
 				end
 				local ang = rng:NextNumber(0, math.pi * 2)
@@ -426,7 +498,7 @@ function FoliageBuilder.buildAll(): { bushes: number, trees: number, logs: numbe
 				local sx, sz = cx + math.cos(ang) * dist, cz + math.sin(ang) * dist
 				local sgy = probeOpenGrass(sx, sz, 3.8, rayParams, overlapParams, keepouts, placed)
 				if sgy then
-					buildTacticalBush(bushFolder, sx, sgy, sz, rng)
+					buildTacticalBush(bushFolder, sx, sgy, sz, rng, bushTemplates)
 					table.insert(placed, { x = sx, z = sz, r = 3.8 })
 					stats.bushes += 1
 				end
