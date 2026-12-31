@@ -1,0 +1,46 @@
+# Pipeline básico de CI para Roblox / Luau (Selene + StyLua)
+# Verifica automáticamente la calidad y formato del código en cada push o Pull Request a main.
+# Nota: si aún no has formateado el código local con `stylua src/`, puedes activar
+# temporalmente `continue-on-error: true` en el paso de StyLua hasta hacer el primer formateo.
+
+name: Calidad Luau (Selene + StyLua)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Permite ejecutar este workflow manualmente desde la pestaña "Actions" en GitHub
+  workflow_dispatch:
+
+jobs:
+  lint-and-format:
+    name: Selene y StyLua
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      # 1. Revisión de formato con StyLua (no modifica archivos, solo valida)
+      - name: Verificar formato con StyLua
+        uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check src/
+
+      # 2. Instalar la última versión oficial de Selene desde GitHub Releases
+      - name: Instalar Selene
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download --repo Kampfkarren/selene --pattern "*-linux.zip" -O selene.zip
+          unzip -o selene.zip -d /tmp/selene
+          chmod +x /tmp/selene/selene
+          sudo mv /tmp/selene/selene /usr/local/bin/selene
+          selene --version
+
+      # 3. Análisis estático con Selene sobre todos los scripts en src/
+      - name: Ejecutar linter Selene
+        run: selene src/

@@ -1,0 +1,24 @@
+# Configuración de StyLua (Formateador estándar para Roblox / Luau)
+# Documentación: https://github.com/JohnnyMorganz/StyLua
+
+# Parser estricto para sintaxis Luau (tipos, atributos, if-then-else expressions, etc.)
+syntax = "Luau"
+
+# Ancho máximo de línea recomendado para proyectos Luau modernos
+column_width = 120
+
+# Saltos de línea consistentes en GitHub / CI
+line_endings = "Unix"
+
+# Tabs con ancho visual de 4 (coincide con el 100% de los 38 scripts actuales en src/)
+indent_type = "Tabs"
+indent_width = 4
+
+# Comillas dobles por defecto (cambia a simples solo si evita escapar comillas internas)
+quote_style = "AutoPreferDouble"
+
+# Siempre usar paréntesis en llamadas a funciones (ej. print("hola") en vez de print "hola")
+call_parentheses = "Always"
+
+# Mantener bloques simples en varias líneas para mayor legibilidad
+collapse_simple_statement = "Never"
