@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 
@@ -19,6 +20,17 @@ local C, M = Config.Bodycam, Config.Move
 local W: any = nil -- datos del arma en la mano
 local rad = math.rad
 
+export type Stance = "stand" | "crouch" | "prone"
+
+local STANCE_CFG: {
+	[Stance]: { camDrop: number, hipDrop: number, speed: number, recoil: number, sway: number, tweenTime: number },
+} =
+	{
+		stand = { camDrop = 0, hipDrop = 0, speed = 1.0, recoil = 1.0, sway = 1.0, tweenTime = 0.24 },
+		crouch = { camDrop = -1.45, hipDrop = -0.65, speed = 0.62, recoil = 0.78, sway = 0.75, tweenTime = 0.24 },
+		prone = { camDrop = -2.45, hipDrop = -1.15, speed = 0.34, recoil = 0.56, sway = 0.48, tweenTime = 0.34 },
+	}
+
 local Bodycam = {}
 Bodycam.active = false
 Bodycam.menuOpen = false -- inventario abierto: ratón libre
@@ -29,7 +41,9 @@ Bodycam.loading = 0 -- hasta cuándo está llenando un cargador
 Bodycam.using = false
 Bodycam.reloading = false
 Bodycam.stamina = M.Stamina
+Bodycam.stance = "stand" :: Stance
 Bodycam.onEmpty = function() end
+Bodycam.onStance = function(_: Stance) end
 
 local yaw, pitch = 0, 0 -- cámara, en grados
 local gunYaw, gunPitch = 0, 0 -- arma respecto a la cámara
@@ -41,6 +55,45 @@ local smooth = CFrame.new()
 local exhausted = false
 local drawn = 1 -- 0 = arma guardada, 1 = arma lista
 local nextRoofCheck, isUnderRoof = 0, false
+local lastCrouchTap = 0
+
+local stanceCamVal = Instance.new("NumberValue")
+stanceCamVal.Value = 0
+local stanceHipVal = Instance.new("NumberValue")
+stanceHipVal.Value = 0
+local stanceTweenCam: Tween? = nil
+local stanceTweenHip: Tween? = nil
+local baseHipChar: Model? = nil
+local baseHipHeight = 2.0
+
+local function setStance(nextStance: Stance, instant: boolean?)
+	if Bodycam.stance == nextStance and not instant then
+		return
+	end
+	Bodycam.stance = nextStance
+	local cfg = STANCE_CFG[nextStance]
+	if stanceTweenCam then
+		stanceTweenCam:Cancel()
+	end
+	if stanceTweenHip then
+		stanceTweenHip:Cancel()
+	end
+	if instant then
+		stanceCamVal.Value = cfg.camDrop
+		stanceHipVal.Value = cfg.hipDrop
+	else
+		local ti = TweenInfo.new(cfg.tweenTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		stanceTweenCam = TweenService:Create(stanceCamVal, ti, { Value = cfg.camDrop })
+		stanceTweenHip = TweenService:Create(stanceHipVal, ti, { Value = cfg.hipDrop })
+		if stanceTweenCam then
+			stanceTweenCam:Play()
+		end
+		if stanceTweenHip then
+			stanceTweenHip:Play()
+		end
+	end
+	Bodycam.onStance(nextStance)
+end
 
 local view: Model? = nil
 local handle: BasePart? = nil
@@ -150,6 +203,8 @@ function Bodycam.start(startYaw: number)
 	Bodycam.stamina, exhausted = M.Stamina, false
 	firing, aiming = false, false
 	nextRoofCheck, isUnderRoof = 0, false
+	baseHipChar = nil
+	setStance("stand", true)
 	smooth = CFrame.Angles(0, startYaw, 0)
 	Bodycam.active = true
 end
@@ -157,6 +212,16 @@ end
 function Bodycam.stop()
 	Bodycam.active = false
 	firing, aiming = false, false
+	setStance("stand", true)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.CameraOffset = Vector3.zero
+		if baseHipChar == char then
+			hum.HipHeight = baseHipHeight
+		end
+	end
+	baseHipChar = nil
 	if view then
 		view:Destroy()
 		view, handle, laser = nil, nil, nil
@@ -215,7 +280,8 @@ local function shoot(char: Model, camCF: CFrame)
 	Sfx.weaponShot(Bodycam.weapon or "kv7", isUnderRoof, 1.0, (W.pitch or 1) * (0.97 + math.random() * 0.06))
 	Effects.localShot(muzzle, target, hit and hit.Normal, hit and hit.Instance, hit and hit.Material.Name)
 	local sway = char:GetAttribute("Sway") or 1
-	local control = (if aiming then 0.75 else 1.1) * (0.8 + 0.2 * sway)
+	local stanceRecoil = STANCE_CFG[Bodycam.stance].recoil
+	local control = (if aiming then 0.75 else 1.1) * (0.8 + 0.2 * sway) * stanceRecoil
 	gunPitch += W.kickUp * control
 	gunYaw += (math.random() - 0.5) * 2 * W.kickSide * control
 	pitch += W.kickUp * 0.35 * control
@@ -227,6 +293,9 @@ end
 UserInputService.InputBegan:Connect(function(input, typed)
 	if input.KeyCode == Enum.KeyCode.LeftShift then
 		sprintKey = true
+		if Bodycam.active and not Bodycam.menuOpen and not typed and Bodycam.stance ~= "stand" then
+			setStance("stand")
+		end
 	end
 	if typed or not Bodycam.active or Bodycam.menuOpen then
 		return
@@ -235,6 +304,19 @@ UserInputService.InputBegan:Connect(function(input, typed)
 		firing = true
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 		aiming = true
+	elseif input.KeyCode == Enum.KeyCode.C then
+		local now = os.clock()
+		if now - lastCrouchTap <= 0.32 then
+			lastCrouchTap = 0
+			setStance(if Bodycam.stance == "prone" then "crouch" else "prone")
+		else
+			lastCrouchTap = now
+			setStance(if Bodycam.stance == "crouch" then "stand" else "crouch")
+		end
+	elseif input.KeyCode == Enum.KeyCode.Z then
+		setStance(if Bodycam.stance == "prone" then "stand" else "prone")
+	elseif input.KeyCode == Enum.KeyCode.Space and Bodycam.stance ~= "stand" then
+		setStance("stand")
 	elseif input.KeyCode == Enum.KeyCode.R then
 		Action:FireServer("reload")
 	elseif input.KeyCode == Enum.KeyCode.T then
@@ -330,9 +412,21 @@ local function update(dt: number)
 	-- La cámara persigue despacio al arma.
 	local k = 1 - math.exp(-C.Follow * (if aiming then 2.5 else 1) * dt)
 	yaw += gunYaw * k
-	pitch = math.clamp(pitch + gunPitch * k, -78, 78)
+	local minPitch = if Bodycam.stance == "prone" then -32 else -78
+	local maxPitch = if Bodycam.stance == "prone" then 62 else 78
+	pitch = math.clamp(pitch + gunPitch * k, minPitch, maxPitch)
 	gunYaw -= gunYaw * k
 	gunPitch -= gunPitch * k
+
+	-- Postura táctica: HipHeight y CameraOffset suaves
+	if baseHipChar ~= char then
+		baseHipChar = char
+		baseHipHeight = humanoid.HipHeight
+	end
+	local stanceCfg = STANCE_CFG[Bodycam.stance]
+	humanoid.HipHeight = math.max(0.25, baseHipHeight + stanceHipVal.Value)
+	humanoid.CameraOffset = Vector3.new(0, stanceCamVal.Value, 0)
+	humanoid.JumpPower = if Bodycam.stance == "prone" then 0 else 44
 
 	-- Movimiento y resistencia
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
@@ -340,6 +434,7 @@ local function update(dt: number)
 	local speedMult = (char:GetAttribute("Speed") or 1) * (1 - load * 0.45)
 	local forward = humanoid.MoveDirection:Dot(CFrame.Angles(0, rad(yaw), 0).LookVector) > 0.3
 	local sprint = sprintKey
+		and Bodycam.stance == "stand"
 		and moving
 		and forward
 		and not aiming
@@ -359,7 +454,8 @@ local function update(dt: number)
 			exhausted = false
 		end
 	end
-	humanoid.WalkSpeed = (if sprint then M.Sprint elseif aiming then M.Aim else M.Walk) * speedMult
+	local baseSpeed = if sprint then M.Sprint elseif aiming then M.Aim else M.Walk
+	humanoid.WalkSpeed = baseSpeed * stanceCfg.speed * speedMult
 	humanoid.AutoRotate = false
 	local flat = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 	local speed = flat.Magnitude
@@ -382,6 +478,7 @@ local function update(dt: number)
 	bob += dt * speed * 0.62
 	local swayMult = (if W then W.handling else 1)
 		* (char:GetAttribute("Sway") or 1)
+		* stanceCfg.sway
 		* (1 + load * 0.5)
 		* (1 + (1 - Bodycam.stamina / M.Stamina) * 1.2)
 	local step = math.clamp(speed / 17, 0, 1) * C.Shake
@@ -405,12 +502,21 @@ local function update(dt: number)
 		)
 	smooth = smooth:Lerp(rot, 1 - math.exp(-(if aiming then 34 else 24) * dt))
 	local offset = C.Offset
+		+ Vector3.new(0, stanceCamVal.Value, 0)
 		+ Vector3.new(math.sin(bob * 0.5) * 0.07, math.abs(math.cos(bob * 0.5)) * 0.11 - 0.05, 0) * step
-	local origin = root.Position + Vector3.new(0, 0.6, 0)
+	local origin = root.Position + Vector3.new(0, math.max(0.15, 0.6 + stanceCamVal.Value * 0.25), 0)
 	local wanted = root.Position + CFrame.Angles(0, rad(yaw), 0) * offset
 	local params = rayParams(char)
 	local wall = workspace:Raycast(origin, wanted - origin, params)
 	local pos = if wall then wall.Position + wall.Normal * 0.15 else wanted
+	-- Margen de seguridad contra el suelo para evitar que la cámara atraviese el terreno al acostarse
+	local floorHit = workspace:Raycast(Vector3.new(pos.X, root.Position.Y + 1.5, pos.Z), Vector3.new(0, -8, 0), params)
+	if floorHit then
+		local minY = floorHit.Position.Y + 0.85
+		if pos.Y < minY then
+			pos = Vector3.new(pos.X, minY, pos.Z)
+		end
+	end
 	camera.CFrame = CFrame.new(pos) * smooth
 	aim += ((if aiming then 1 else 0) - aim) * (1 - math.exp(-13 * dt))
 	local targetAimFov = (W and W.aimFov) or C.AimFov
@@ -527,6 +633,21 @@ end
 function Bodycam.toggleLaser(): boolean
 	laserOn = not laserOn
 	return laserOn
+end
+
+function Bodycam.setStance(nextStance: Stance)
+	if Bodycam.active and not Bodycam.menuOpen then
+		setStance(nextStance)
+	end
+end
+
+function Bodycam.cycleStance(): Stance
+	local nxt: Stance = if Bodycam.stance == "stand"
+		then "crouch"
+		elseif Bodycam.stance == "crouch" then "prone"
+		else "stand"
+	Bodycam.setStance(nxt)
+	return Bodycam.stance
 end
 
 return Bodycam

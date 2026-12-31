@@ -165,6 +165,14 @@ local function indexMap()
 			end
 		end
 	end
+	local foliage = workspace:FindFirstChild("Foliage")
+	if foliage then
+		for _, sub in ipairs(foliage:GetChildren()) do
+			if sub.Name == "ArbustosTacticos" or sub.Name == "ArbolesPerimetro" then
+				collectGroup(sub, trees, 1)
+			end
+		end
+	end
 end
 
 local function applyLighting(mode: Mode)

@@ -1015,6 +1015,8 @@ local function syncLootAndPatrols()
 		local crates = {
 			-- Centro-Noroeste (frente despejado del cobertizo, plataforma 0.4)
 			{ kind = "militar", x = -116, z = -55.5, yaw = 12, padY = 0.4, col = COLORS.AmmoOlive },
+			-- Campo central frente a Torre de Vigilancia y Casa Roja (plataforma 0.4)
+			{ kind = "militar", x = -57.1, z = -121.3, yaw = 18, padY = 0.4, col = COLORS.AmmoOlive },
 			-- Sur-Este (exterior junto al puesto de control)
 			{ kind = "militar", x = 89, z = 141, yaw = -145, padY = 0, col = COLORS.AmmoOlive },
 			-- Aldea del Sur (frente despejado del galpón + barricada)
@@ -1103,6 +1105,24 @@ function TacticalBuilder.buildAll(): Folder
 		Vector2.new(-155, -186),
 	})
 	sNW.Parent = root
+
+	-- === SECTOR CENTRO-NORTE: campo abierto entre posición frontal, torre de vigilancia y casa roja ===
+	local sCentro = Instance.new("Folder")
+	sCentro.Name = "SectorCentro_TorreCasaRoja"
+	TacticalBuilder.buildForwardOutpost(sCentro, "PuestoControl_CentroTorre", -34, -116, -25, true)
+	TacticalBuilder.buildSupplyDepot(sCentro, "ZonaSuministros_Torre", -58, -124, 18, false)
+	TacticalBuilder.buildZigzagCoverGroup(sCentro, "MurosZigzag_Campo1", -28, -82, -22, "concrete")
+	TacticalBuilder.buildZigzagCoverGroup(sCentro, "MurosZigzag_Campo2", -30, -148, 18, "brick")
+	TacticalBuilder.buildZigzagCoverGroup(sCentro, "MurosZigzag_Campo3", -116, -198, -16, "concrete")
+	TacticalBuilder.buildTrailAndBrokenFence(sCentro, "CaminoYCerca_TorreCasaRoja", {
+		Vector2.new(-16, -62),
+		Vector2.new(-30, -86),
+		Vector2.new(-44, -118),
+		Vector2.new(-52, -148),
+		Vector2.new(-92, -184),
+		Vector2.new(-138, -202),
+	})
+	sCentro.Parent = root
 
 	-- === SECTOR 1 (Sur-Este): corredor entre Gasolinera, Industrial y Edificio Sur ===
 	local sSE = Instance.new("Folder")
