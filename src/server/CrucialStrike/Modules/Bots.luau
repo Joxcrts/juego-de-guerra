@@ -56,9 +56,36 @@ local function findTarget(bot: any): (Player?, BasePart?, number)
 			if s.spawnProtectedUntil and now < s.spawnProtectedUntil then
 				continue
 			end
+			-- Sigilo real por equipo de camuflaje (ghillie / red / casco oliva) y postura (agachado / acostado).
+			local slots = s.me and s.me.slots
+			local stealth = 1.0
+			if slots then
+				if slots.armor and slots.armor.id == "ghillie" then
+					stealth -= 0.30
+				end
+				if slots.backpack and slots.backpack.id == "red_camuflaje" then
+					stealth -= 0.14
+				end
+				if slots.helmet and slots.helmet.id == "casco_oliva" then
+					stealth -= 0.08
+				end
+			end
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				if hum.HipHeight < 1.15 then
+					stealth *= 0.62
+				elseif hum.HipHeight < 1.65 then
+					stealth *= 0.80
+				end
+			end
+			local maxSight = bot.type.sight * math.clamp(stealth, 0.32, 1.0)
 			-- Ve de frente; por detrás solo te nota si estás muy cerca.
 			local front = d > 0.01 and bot.root.CFrame.LookVector:Dot(diff.Unit) > 0.2
-			if d < bestDist and (front or d < 14 or bot.target == player) and visible(bot, char, root) then
+			if
+				d < math.min(bestDist, maxSight)
+				and (front or d < 14 or bot.target == player)
+				and visible(bot, char, root)
+			then
 				best, bestRoot, bestDist = player, root, d
 			end
 		end

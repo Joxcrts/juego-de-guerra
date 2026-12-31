@@ -41,6 +41,9 @@ Quests.Shop = {
 	{ id = "mochila_tactica", cat = "Equipo", price = 42000 },
 	{ id = "auriculares", cat = "Equipo", price = 17500 },
 	{ id = "pasamontanas", cat = "Equipo", price = 1200 },
+	{ id = "casco_oliva", cat = "Equipo", price = 25000 },
+	{ id = "red_camuflaje", cat = "Equipo", price = 14500 },
+	{ id = "ghillie", cat = "Equipo", price = 56000 },
 	-- Medicina y Provisiones
 	{ id = "venda", cat = "Medicina", price = 1200 },
 	{ id = "torniquete", cat = "Medicina", price = 2300 },

@@ -175,6 +175,30 @@ function Loot.setupMap(map: Instance)
 			warn("[CrucialStrike] Tipo de loot desconocido:", part.Name)
 		end
 	end
+	-- Puntos de saqueo aleatorios (LootSpawns): al iniciar la partida solo se activan según probabilidad;
+	-- los que no salen se destruyen para no dejar cajas falsas ni saturar el mapa.
+	local spawns = map:FindFirstChild("LootSpawns")
+	if spawns then
+		for _, part in ipairs(spawns:GetChildren()) do
+			if part:IsA("BasePart") then
+				local kind = part:GetAttribute("kind")
+				local rawChance = part:GetAttribute("chance")
+				local chance = if type(rawChance) == "number" then rawChance else 0.6
+				local def = if type(kind) == "string" then Items.Loot[kind] else nil
+				if def and math.random() <= chance then
+					part.Name = kind :: string
+					local c = create(part, def.title, { grid = Grid.new(def.w, def.h) })
+					fill(c, kind :: string)
+					table.insert(
+						containers,
+						{ c = c, kind = kind :: string, nextRefill = now + Config.Raid.LootRefill + math.random() * 60 }
+					)
+				else
+					part:Destroy()
+				end
+			end
+		end
+	end
 	ensureRefillLoop()
 end
 
@@ -187,10 +211,19 @@ end
 
 local dropRayParams = RaycastParams.new()
 dropRayParams.FilterType = Enum.RaycastFilterType.Include
-dropRayParams.FilterDescendantsInstances = { workspace:WaitForChild("Maps") }
 
 -- Bolsa con lo que alguien tira.
 local function bag(position: Vector3, item: any)
+	local dropFilter: { Instance } = { workspace.Terrain, workspace:WaitForChild("Maps") }
+	local me = workspace:FindFirstChild("MapExpansion")
+	if me then
+		table.insert(dropFilter, me)
+	end
+	local ts = workspace:FindFirstChild("TacticalStructures")
+	if ts then
+		table.insert(dropFilter, ts)
+	end
+	dropRayParams.FilterDescendantsInstances = dropFilter
 	local hit = workspace:Raycast(position + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), dropRayParams)
 	local part = Instance.new("Part")
 	part.Name = "Bolsa"

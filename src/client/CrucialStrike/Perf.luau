@@ -173,6 +173,13 @@ local function indexMap()
 			end
 		end
 	end
+	local mapExp = workspace:FindFirstChild("MapExpansion")
+	if mapExp then
+		local vegExp = mapExp:FindFirstChild("VegetacionCamuflaje")
+		if vegExp then
+			collectGroup(vegExp, trees, 1)
+		end
+	end
 end
 
 local function applyLighting(mode: Mode)
