@@ -9,6 +9,9 @@ local Raid = require(Modules.Raid)
 local Bots = require(Modules.Bots)
 local Trader = require(Modules.Trader)
 local Monetization = require(Modules.Monetization)
+local AtmosphereSetup = require(Modules.AtmosphereSetup)
+
+AtmosphereSetup.apply()
 
 Players.CharacterAutoLoads = false
 
