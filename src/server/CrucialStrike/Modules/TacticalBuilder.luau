@@ -33,7 +33,12 @@ local function refreshRayFilter()
 	local list: { Instance } = { workspace.Terrain }
 	local maps = workspace:FindFirstChild("Maps")
 	if maps then
-		table.insert(list, maps)
+		local sb = maps:FindFirstChild("SueloBase", true)
+		if sb then
+			table.insert(list, sb)
+		else
+			table.insert(list, maps)
+		end
 	end
 	rayParams.FilterDescendantsInstances = list
 end
@@ -1101,8 +1106,8 @@ function TacticalBuilder.buildAll(): Folder
 		Vector2.new(-92, -68),
 		Vector2.new(-132, -82),
 		Vector2.new(-152, -124),
-		Vector2.new(-150, -168),
-		Vector2.new(-155, -186),
+		Vector2.new(-148, -162),
+		Vector2.new(-146, -176),
 	})
 	sNW.Parent = root
 
@@ -1165,7 +1170,8 @@ function TacticalBuilder.buildAll(): Folder
 		Vector2.new(264, -238),
 		Vector2.new(262, -286),
 		Vector2.new(312, -248),
-		Vector2.new(362, -320),
+		Vector2.new(356, -276),
+		Vector2.new(364, -320),
 	})
 	sNE.Parent = root
 
