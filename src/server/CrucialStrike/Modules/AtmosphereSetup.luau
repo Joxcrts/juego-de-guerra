@@ -5,30 +5,30 @@ local Lighting = game:GetService("Lighting")
 local AtmosphereSetup = {}
 
 function AtmosphereSetup.apply()
-	Lighting.ClockTime = 16.85
-	Lighting.GeographicLatitude = 48
-	Lighting.Brightness = 2.35
-	Lighting.ExposureCompensation = 0.08
+	Lighting.ClockTime = 16.55
+	Lighting.GeographicLatitude = 50
+	Lighting.Brightness = 2.15
+	Lighting.ExposureCompensation = 0.12
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.22
-	Lighting.Ambient = Color3.fromRGB(76, 82, 88)
-	Lighting.OutdoorAmbient = Color3.fromRGB(130, 136, 140)
-	Lighting.ColorShift_Top = Color3.fromRGB(218, 190, 156)
-	Lighting.ColorShift_Bottom = Color3.fromRGB(68, 76, 84)
-	Lighting.EnvironmentDiffuseScale = 0.78
-	Lighting.EnvironmentSpecularScale = 0.90
+	Lighting.ShadowSoftness = 0.24
+	Lighting.Ambient = Color3.fromRGB(88, 94, 100)
+	Lighting.OutdoorAmbient = Color3.fromRGB(140, 146, 150)
+	Lighting.ColorShift_Top = Color3.fromRGB(196, 202, 206)
+	Lighting.ColorShift_Bottom = Color3.fromRGB(78, 86, 92)
+	Lighting.EnvironmentDiffuseScale = 0.88
+	Lighting.EnvironmentSpecularScale = 1.0
 
 	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 	if not atm then
 		atm = Instance.new("Atmosphere")
 		atm.Parent = Lighting
 	end
-	atm.Density = 0.34
-	atm.Offset = 0.14
-	atm.Color = Color3.fromRGB(146, 154, 160)
-	atm.Decay = Color3.fromRGB(78, 86, 94)
-	atm.Glare = 0.18
-	atm.Haze = 1.15
+	atm.Density = 0.35
+	atm.Offset = 0.16
+	atm.Color = Color3.fromRGB(140, 148, 154)
+	atm.Decay = Color3.fromRGB(74, 82, 90)
+	atm.Glare = 0.14
+	atm.Haze = 1.45
 
 	local cc = Lighting:FindFirstChild("Bodycam") or Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	if not cc then
@@ -38,9 +38,9 @@ function AtmosphereSetup.apply()
 	end
 	cc.Enabled = true
 	cc.Brightness = 0.02
-	cc.Contrast = 0.11
-	cc.Saturation = -0.22
-	cc.TintColor = Color3.fromRGB(246, 242, 236)
+	cc.Contrast = 0.10
+	cc.Saturation = -0.34
+	cc.TintColor = Color3.fromRGB(242, 240, 236)
 
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	if not bloom then
