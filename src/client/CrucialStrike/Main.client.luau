@@ -12,6 +12,7 @@ local Effects = require(Client.Effects)
 local Hud = require(Client.Hud)
 local Inventory = require(Client.Inventory)
 local Menu = require(Client.Menu)
+local Minimap = require(Client.Minimap)
 local TitleScreen = require(Client.TitleScreen)
 local TraderUi = require(Client.TraderUi)
 local Sfx = require(Client.Sfx)
@@ -260,6 +261,8 @@ UserInputService.InputBegan:Connect(function(input, typed)
 		Hud.showExtracts()
 	elseif input.KeyCode == Enum.KeyCode.J then
 		Hud.showQuests()
+	elseif input.KeyCode == Enum.KeyCode.M then
+		Hud.notice(if Minimap.toggle() then "Minimapa activado" else "Minimapa oculto")
 	elseif input.KeyCode == Enum.KeyCode.P then
 		Perf.cycle()
 		Hud.notice("Gráficos: " .. Perf.label())
